@@ -1,0 +1,26 @@
+# Local database & backups
+deposits.db
+deposits.db*
+Backup_recipetServer/
+
+# Secrets & credentials
+secret.key
+serviceAccountKey.json
+*.env
+
+# Local scripts / scratch notes (remove if these should be tracked)
+firebase_sync.py
+main_firebase.py
+plan.txt
+
+# Virtual environment & build artifacts
+venv/
+__pycache__/
+*.py[cod]
+build/
+dist_app/
+dist/
+*.spec
+
+extract_fonts.py
+

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تسجيل الدخول — إستخراج الايداعات</title>
+<script src="/static/js/tailwind.min.js"></script>
+<link rel="stylesheet" href="/static/css/local-fonts.css">
+<style>
+  *{ font-family:'Tajawal',sans-serif; }
+  body{
+    background:radial-gradient(circle at top right, rgba(16,185,129,.12), transparent 40%),
+               radial-gradient(circle at bottom left, rgba(6,182,212,.10), transparent 45%),
+               #0b1220;
+    color:#e5e7eb;
+  }
+  .card{ background:linear-gradient(145deg,#111a2e,#0d1526); border:1px solid #1e293b; border-radius:1.5rem; }
+  .acc-text{ background:linear-gradient(90deg,#10b981,#06b6d4); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .btn-acc{ background:linear-gradient(90deg,#10b981,#06b6d4); transition:.2s; }
+  .btn-acc:hover{ filter:brightness(1.1); transform:translateY(-1px); }
+  .role-btn{
+    background:#0f172a;
+    border:1px solid #293548;
+    border-radius:1.1rem;
+    padding:1.25rem;
+    transition:.2s;
+    text-align:right;
+    cursor:pointer;
+  }
+  .role-btn:hover{ border-color:#10b981; background:#121e33; transform:translateY(-2px); }
+  input{ background:#0f172a; border:1px solid #334155; border-radius:.75rem; padding:.75rem 1rem; color:#e5e7eb; outline:none; width:100%; transition:.2s; }
+  input:focus{ border-color:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,.15); }
+  .glow{ box-shadow:0 20px 60px rgba(0,0,0,.45), 0 0 60px rgba(16,185,129,.10); }
+</style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+<div class="card glow max-w-md w-full p-8 space-y-6">
+  <div class="text-center space-y-3">
+    <div class="w-16 h-16 mx-auto rounded-2xl btn-acc flex items-center justify-center text-emerald-950 shadow-lg shadow-emerald-500/25">
+      <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </div>
+    <div>
+      <h1 class="text-2xl font-extrabold acc-text">إستخراج الايداعات</h1>
+      <p class="text-xs text-slate-400 mt-1">سيرفر الإشعارات المحلي · المطوّر: ابراهيم الجداوي</p>
+    </div>
+  </div>
+
+  {% if bad %}
+  <div class="flex items-center gap-2 text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2.5">
+    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+    <span>بيانات الدخول غير صحيحة</span>
+  </div>
+  {% endif %}
+
+  {% if denied %}
+  <div class="flex items-center gap-2 text-sm text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-2.5">
+    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+    <span>لوحة الإدارة تتطلب تسجيل الدخول كأدمن</span>
+  </div>
+  {% endif %}
+
+  <!-- Step 1: Role Chooser (2 options) -->
+  <div id="role-chooser" class="space-y-3">
+    <p class="text-center text-sm text-slate-300 font-medium">اختر نوع الدخول للمتابعة</p>
+    <div class="grid grid-cols-1 gap-3">
+      <button type="button" onclick="selectMode('admin')" class="role-btn flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-slate-100 text-base">الدخول كأدمن</div>
+            <div class="text-xs text-slate-400 mt-0.5">لوحة الإدارة الكاملة · اسم مستخدم وكلمة مرور</div>
+          </div>
+        </div>
+        <svg class="w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+
+      <button type="button" onclick="selectMode('viewer')" class="role-btn flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3.5">
+          <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 flex items-center justify-center shrink-0">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <div>
+            <div class="font-extrabold text-slate-100 text-base">الدخول كمستخدم عادي</div>
+            <div class="text-xs text-slate-400 mt-0.5">متابعة إيداعات اليوم الحالي · كلمة مرور فقط</div>
+          </div>
+        </div>
+        <svg class="w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 2A: Admin Login Form (username + password) -->
+  <form id="form-admin" method="post" action="/login" class="space-y-4 hidden">
+    <input type="hidden" name="mode" value="admin">
+    <input type="hidden" name="next" value="{{ next or '/dashboard' }}">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <span class="text-sm font-bold text-emerald-300">تسجيل دخول الأدمن</span>
+      <button type="button" onclick="showChooser()" class="text-xs text-slate-400 hover:text-slate-200">تغيير الخيار</button>
+    </div>
+    <div>
+      <label class="block text-sm text-slate-300 mb-1.5 font-medium">اسم المستخدم</label>
+      <input id="admin-user-input" name="username" placeholder="أدخل اسم المستخدم" required autocomplete="username">
+    </div>
+    <div>
+      <label class="block text-sm text-slate-300 mb-1.5 font-medium">كلمة المرور</label>
+      <input name="password" type="password" placeholder="أدخل كلمة المرور" required autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn-acc w-full py-3 rounded-xl font-extrabold text-emerald-950 shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+      <span>دخول إلى لوحة الإدارة</span>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    </button>
+  </form>
+
+  <!-- Step 2B: Viewer Login Form (password only) -->
+  <form id="form-viewer" method="post" action="/login" class="space-y-4 hidden">
+    <input type="hidden" name="mode" value="viewer">
+    <input type="hidden" name="next" value="/">
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+      <span class="text-sm font-bold text-cyan-300">دخول المستخدم العادي</span>
+      <button type="button" onclick="showChooser()" class="text-xs text-slate-400 hover:text-slate-200">تغيير الخيار</button>
+    </div>
+    <div>
+      <label class="block text-sm text-slate-300 mb-1.5 font-medium">كلمة المرور</label>
+      <input id="viewer-pass-input" name="password" type="password" placeholder="أدخل كلمة مرور المشاهدة" required autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn-acc w-full py-3 rounded-xl font-extrabold text-emerald-950 shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+      <span>دخول لصفحة المشاهدة</span>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    </button>
+  </form>
+</div>
+
+<script>
+const INITIAL_MODE = "{{ mode or ('admin' if (denied or (next and next.startswith('/dashboard'))) else '') }}";
+
+function selectMode(mode){
+  document.getElementById('role-chooser').classList.add('hidden');
+  document.getElementById('form-admin').classList.toggle('hidden', mode !== 'admin');
+  document.getElementById('form-viewer').classList.toggle('hidden', mode !== 'viewer');
+  if (mode === 'admin') {
+    setTimeout(() => document.getElementById('admin-user-input').focus(), 50);
+  } else if (mode === 'viewer') {
+    setTimeout(() => document.getElementById('viewer-pass-input').focus(), 50);
+  }
+}
+
+function showChooser(){
+  document.getElementById('form-admin').classList.add('hidden');
+  document.getElementById('form-viewer').classList.add('hidden');
+  document.getElementById('role-chooser').classList.remove('hidden');
+}
+
+if (INITIAL_MODE === 'admin' || INITIAL_MODE === 'viewer') {
+  selectMode(INITIAL_MODE);
+}
+</script>
+</body>
+</html>
