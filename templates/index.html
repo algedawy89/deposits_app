@@ -59,7 +59,10 @@
         </svg>
       </div>
       <div>
-        <h1 class="text-xl font-extrabold acc-text">إستخراج الايداعات — لوحة الإدارة</h1>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-xl font-extrabold acc-text">إستخراج الايداعات — لوحة الإدارة</h1>
+          <span class="badge bg-slate-800 text-emerald-300 border border-emerald-500/30">{{ admin_user }} · {{ 'مدير التطبيق' if role in ['app_manager', 'admin'] else 'مسؤول فرع' }}</span>
+        </div>
         <p class="text-xs text-slate-400">المطوّر: ابراهيم الجداوي · algedawy89@gmail.com · 772024038</p>
       </div>
     </div>
@@ -85,6 +88,43 @@
       <span id="clock" class="text-xs text-slate-400 tabular-nums px-1"></span>
     </div>
   </div>
+  <!-- User & Device Identity Strip -->
+  <div class="border-t border-slate-800/80 bg-slate-950/60 no-print">
+    <div id="user-device-info" class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+      <span class="inline-flex items-center gap-1.5 text-slate-300">
+        <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="text-slate-400">اسم المستخدم:</span>
+        <b id="info_username" class="text-slate-100">{{ identity.username }}</b>
+        {% if identity.full_name and identity.full_name != identity.username %}<span class="text-slate-400">({{ identity.full_name }})</span>{% endif %}
+        <span class="badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">{{ identity.role_label }}</span>
+      </span>
+      <span class="inline-flex items-center gap-1.5 text-slate-300">
+        <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        <span class="text-slate-400">اسم الجهاز:</span>
+        <b id="info_device_name" class="text-cyan-200">{{ identity.device_name }}</b>
+      </span>
+      <span class="inline-flex items-center gap-1.5 text-slate-300">
+        <svg class="w-3.5 h-3.5 text-purple-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span class="text-slate-400">اسم التمييز:</span>
+        <b id="info_device_tag" class="text-purple-200">{{ identity.device_tag }}</b>
+      </span>
+      {% if identity.branch_name %}
+      <span class="inline-flex items-center gap-1 text-slate-300">
+        <span class="text-slate-400">الفرع:</span><b class="text-cyan-300">{{ identity.branch_name }}</b>
+      </span>
+      {% endif %}
+      {% if identity.device_id %}
+      <span class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 font-mono" title="معرّف الجهاز">
+        <span>ID: {{ identity.device_id }}</span>
+      </span>
+      {% endif %}
+      {% if identity.phone %}
+      <span class="inline-flex items-center gap-1 text-slate-400 tabular-nums">
+        <span>الهاتف:</span><span class="text-slate-200">{{ identity.phone }}</span>
+      </span>
+      {% endif %}
+    </div>
+  </div>
 </header>
 
 <!-- Offline Alert Banner -->
@@ -105,7 +145,7 @@
 
   <!-- Navigation Tabs -->
   <nav class="no-print flex items-center gap-2 flex-wrap">
-    <button onclick="switchTab('operations')" id="nav-operations" class="chip on">
+    <button onclick="switchTab('operations')" id="nav-operations" class="chip">
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
       <span>العمليات المباشرة (اليوم)</span>
     </button>
@@ -117,6 +157,10 @@
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/><line x1="15" y1="21" x2="15" y2="9"/></svg>
       <span>جدول المحافظ والتقارير</span>
     </button>
+    <button onclick="switchTab('branches')" id="nav-branches" class="chip">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>الفروع</span>
+    </button>
     <button onclick="switchTab('devices')" id="nav-devices" class="chip">
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
       <span>الأجهزة والتخويل</span>
@@ -127,22 +171,31 @@
       <span>أوامر جلب الإشعارات</span>
       <span id="badge-pending-cmd" class="hidden bg-cyan-400 text-slate-950 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
     </button>
+    <button onclick="switchTab('users')" id="nav-users" class="chip">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span>المستخدمون والصلاحيات</span>
+    </button>
     <button onclick="switchTab('wallets')" id="nav-wallets" class="chip">
       <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
       <span>أسماء المحافظ</span>
     </button>
+    <button onclick="switchTab('logs')" id="nav-logs" class="chip">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+      <span>سجل النظام (Logs)</span>
+      <span id="badge-logs-err" class="hidden bg-rose-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-full">0</span>
+    </button>
   </nav>
 
-  <!-- Global KPI Row (Today & Devices — separated from historical totals) -->
+  <!-- Global KPI Row -->
   <section class="grid grid-cols-2 lg:grid-cols-4 gap-4 no-print">
-    <div class="card p-4"><p class="text-slate-400 text-xs">إيداعات اليوم ({{ today }})</p><p id="st-tc" class="text-2xl font-extrabold acc-text mt-1 tabular-nums">—</p></div>
-    <div class="card p-4"><p class="text-slate-400 text-xs">مجموع اليوم (YER)</p><p id="st-ts" class="text-2xl font-extrabold acc-text mt-1 tabular-nums">—</p></div>
-    <div class="card p-4 cursor-pointer" onclick="switchTab('devices')"><p class="text-slate-400 text-xs">أجهزة متصلة الآن</p><p id="st-conn" class="text-2xl font-extrabold text-cyan-400 mt-1 tabular-nums">0</p></div>
-    <div class="card p-4 cursor-pointer" onclick="switchTab('devices')"><p class="text-slate-400 text-xs">بانتظار التخويل</p><p id="st-pend" class="text-2xl font-extrabold text-amber-400 mt-1 tabular-nums">0</p></div>
+    <div id="kpi-today-count" class="card p-4"><p class="text-slate-400 text-xs">إيداعات اليوم ({{ today }})</p><p id="st-tc" class="text-2xl font-extrabold acc-text mt-1 tabular-nums">—</p></div>
+    <div id="kpi-today-sum" class="card p-4"><p class="text-slate-400 text-xs">مجموع اليوم (YER)</p><p id="st-ts" class="text-2xl font-extrabold acc-text mt-1 tabular-nums">—</p></div>
+    <div class="card p-4 cursor-pointer" onclick="if(PERMS.can_control_devices||PERMS.can_authorize_devices)switchTab('devices')"><p class="text-slate-400 text-xs">أجهزة متصلة الآن</p><p id="st-conn" class="text-2xl font-extrabold text-cyan-400 mt-1 tabular-nums">0</p></div>
+    <div class="card p-4 cursor-pointer" onclick="if(PERMS.can_control_devices||PERMS.can_authorize_devices)switchTab('devices')"><p class="text-slate-400 text-xs">بانتظار التخويل</p><p id="st-pend" class="text-2xl font-extrabold text-amber-400 mt-1 tabular-nums">0</p></div>
   </section>
 
   <!-- ==================== TAB 1: OPERATIONS (STRICTLY TODAY) ==================== -->
-  <div id="tab-operations" class="space-y-6">
+  <div id="tab-operations" class="space-y-6 hidden">
     <section class="card p-5">
       <div class="flex items-center justify-between mb-3 flex-wrap gap-2">
         <h2 class="font-bold text-slate-300 flex items-center gap-2">
@@ -150,8 +203,8 @@
           <span>ملخّص محافظ اليوم ({{ today }})</span>
         </h2>
         <div class="flex items-center gap-3">
-          <button onclick="switchTab('days')" class="text-xs text-cyan-400 hover:underline">عرض الأيام السابقة</button>
-          <button onclick="switchTab('wallets')" class="text-xs text-emerald-400 hover:underline">تخصيص أسماء المحافظ</button>
+          <button id="link-to-days" onclick="switchTab('days')" class="text-xs text-cyan-400 hover:underline">عرض الأيام السابقة</button>
+          <button id="link-to-wallets" onclick="switchTab('wallets')" class="text-xs text-emerald-400 hover:underline">تخصيص أسماء المحافظ</button>
         </div>
       </div>
       <div id="wallets" class="flex flex-wrap gap-3"></div>
@@ -165,6 +218,7 @@
         </div>
         <div class="md:col-span-3">
           <select id="f-sort" onchange="page=1;loadAll()">
+            <option value="timestamp">الترتيب الزمني (timestamp)</option>
             <option value="received_at">الأحدث استلاماً</option>
             <option value="amount">المبلغ</option>
             <option value="transaction_time">وقت العملية</option>
@@ -185,8 +239,8 @@
       <div class="overflow-x-auto">
         <table class="w-full min-w-[940px]">
           <thead><tr>
-            <th>#</th><th>المحفظة</th><th>المبلغ</th><th>العملة</th><th>من</th>
-            <th>المرجع</th><th>الرصيد بعد</th><th>وقت العملية</th><th>الاستلام</th><th>المصدر</th>
+            <th>#</th><th>المحفظة</th><th class="col-amount">المبلغ</th><th>العملة</th><th>من</th>
+            <th>المرجع</th><th class="col-amount">الرصيد بعد</th><th>وقت العملية</th><th>الاستلام</th><th>المصدر</th>
           </tr></thead>
           <tbody id="tbody"></tbody>
         </table>
@@ -213,7 +267,6 @@
     </section>
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- Days List -->
       <aside class="lg:col-span-4 card p-4 space-y-3 no-print">
         <div class="flex items-center justify-between gap-2">
           <h3 class="font-bold text-sm text-slate-200">قائمة الأيام والتواريخ</h3>
@@ -223,7 +276,6 @@
         <div id="days-list" class="space-y-2.5 max-h-[580px] overflow-y-auto pl-1"></div>
       </aside>
 
-      <!-- Selected Day Deposits -->
       <div class="lg:col-span-8 space-y-5">
         <section class="card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-4">
@@ -232,11 +284,11 @@
               <p id="day-subtitle" class="text-xs text-slate-400 mt-0.5">—</p>
             </div>
             <div class="flex items-center gap-4 flex-wrap">
-              <div>
+              <div id="day-count-block">
                 <p class="text-xs text-slate-400">العمليات</p>
                 <p id="day-count" class="text-xl font-extrabold text-slate-100 tabular-nums">0</p>
               </div>
-              <div>
+              <div id="day-total-block">
                 <p class="text-xs text-slate-400">إجمالي اليوم</p>
                 <p id="day-total" class="text-xl font-extrabold acc-text tabular-nums">0 YER</p>
               </div>
@@ -257,19 +309,17 @@
           </div>
         </section>
 
-        <!-- Day Table View -->
         <section id="day-table-card" class="card overflow-hidden">
           <div class="overflow-x-auto">
             <table class="w-full min-w-[760px]">
               <thead><tr>
-                <th>#</th><th>المحفظة</th><th>المبلغ</th><th>من</th><th>المرجع</th><th>الرصيد بعد</th><th>وقت العملية</th><th>المصدر</th>
+                <th>#</th><th>المحفظة</th><th class="col-amount">المبلغ</th><th>من</th><th>المرجع</th><th class="col-amount">الرصيد بعد</th><th>وقت العملية</th><th>المصدر</th>
               </tr></thead>
               <tbody id="day-tbody"></tbody>
             </table>
           </div>
         </section>
 
-        <!-- Day Matrix View -->
         <section id="day-matrix-card" class="card overflow-hidden hidden">
           <div class="overflow-x-auto">
             <table class="w-full matrix-table">
@@ -304,14 +354,8 @@
         <div class="flex gap-2 flex-wrap">
           <button onclick="resetMatrixFilters(true)" class="chip">اليوم</button>
           <button onclick="resetMatrixFilters(false)" class="chip">كل الأيام</button>
-          <button onclick="exportMatrixCSV()" class="chip">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>تصدير CSV</span>
-          </button>
-          <button onclick="window.print()" class="chip">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            <span>طباعة التقرير</span>
-          </button>
+          <button onclick="exportMatrixCSV()" class="chip">تصدير CSV</button>
+          <button onclick="window.print()" class="chip">طباعة التقرير</button>
         </div>
       </div>
     </section>
@@ -319,14 +363,14 @@
     <section class="card p-5 flex flex-wrap items-center justify-between gap-4 border-emerald-500/30">
       <div>
         <h2 class="font-extrabold text-lg acc-text">جدول أعمدة المحافظ الاحترافي</h2>
-        <p class="text-xs text-slate-400 mt-0.5">يُظهر كل محفظة في عمود مستقل مع تفاصيل المبالغ وإجمالي كل محفظة والإجمالي الكلي (اضغط على أي مبلغ للتفاصيل)</p>
+        <p class="text-xs text-slate-400 mt-0.5">يُظهر كل محفظة في عمود مستقل مع تفاصيل المبالغ وإجمالي كل محفظة والإجمالي الكلي</p>
       </div>
       <div class="flex items-center gap-6 flex-wrap">
-        <div>
+        <div id="m-count-block">
           <p class="text-xs text-slate-400">عدد العمليات</p>
           <p id="m-grand-count" class="text-xl font-extrabold text-slate-100 tabular-nums">0</p>
         </div>
-        <div>
+        <div id="m-total-block">
           <p class="text-xs text-slate-400">الإجمالي الكلي لكل المحافظ</p>
           <p id="m-grand-total" class="text-2xl font-extrabold acc-text tabular-nums">0 YER</p>
         </div>
@@ -344,26 +388,76 @@
     </section>
   </div>
 
-  <!-- ==================== TAB 4: DEVICES & AUTHORIZATION ==================== -->
-  <div id="tab-devices" class="hidden space-y-6">
-    <section class="card p-5 flex flex-wrap items-center justify-between gap-4">
+  <!-- ==================== TAB 4: BRANCHES MANAGEMENT ==================== -->
+  <div id="tab-branches" class="hidden space-y-6">
+    <section class="card p-5 space-y-4">
       <div>
-        <h2 class="font-extrabold text-lg acc-text">بوابة التخويل وإدارة الأجهزة</h2>
-        <p class="text-xs text-slate-400 mt-0.5">لا يتمكن أي جهاز من فتح الشاشة الرئيسية في تطبيق الهاتف إلا بعد منحه التخويل من هنا</p>
+        <h2 class="font-extrabold text-lg acc-text">إدارة الفروع</h2>
+        <p class="text-xs text-slate-400 mt-0.5">إنشاء وتعديل وإيقاف وحذف الفروع والتحكم بأجهزة الإرسال والاستقبال داخل كل فرع</p>
       </div>
-      <button onclick="loadDevices()" class="chip">تحديث القائمة</button>
+      <form onsubmit="saveBranchForm(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <input type="hidden" id="br-id" value="">
+        <div class="md:col-span-3">
+          <label class="block text-xs text-slate-400 mb-1">اسم الفرع</label>
+          <input id="br-name" placeholder="مثال: فرع الستين" required>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs text-slate-400 mb-1">الرمز (اختياري)</label>
+          <input id="br-code" placeholder="BR-01">
+        </div>
+        <div class="md:col-span-4">
+          <label class="block text-xs text-slate-400 mb-1">الوصف</label>
+          <input id="br-desc" placeholder="ملاحظات عن الفرع">
+        </div>
+        <div class="md:col-span-3 flex gap-2">
+          <button type="submit" id="br-submit-btn" class="btn-acc flex-1 py-2.5 rounded-xl text-sm">حفظ الفرع</button>
+          <button type="button" onclick="resetBranchForm()" class="chip">جديد</button>
+        </div>
+      </form>
     </section>
 
     <section class="card overflow-hidden">
       <div class="overflow-x-auto">
-        <table class="w-full min-w-[880px]">
+        <table class="w-full min-w-[840px]">
           <thead><tr>
-            <th>معرّف الجهاز (device_id)</th>
-            <th>الوسم والموديل</th>
-            <th>الاتصال</th>
-            <th>حالة التخويل</th>
+            <th>#</th><th>اسم الفرع</th><th>الرمز</th><th>أجهزة الإرسال</th><th>أجهزة الاستقبال</th><th>المسؤولون</th><th>الحالة</th><th>إجراءات</th>
+          </tr></thead>
+          <tbody id="branches-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== TAB 5: DEVICES & AUTHORIZATION ==================== -->
+  <div id="tab-devices" class="hidden space-y-6">
+    <section class="card p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="font-extrabold text-lg acc-text">الأجهزة والتخويل — الإرسال والاستقبال</h2>
+        <p class="text-xs text-slate-400 mt-0.5">تسمية الأجهزة، ربطها بالفروع، التحكم بأجهزة جلب الرسائل وأجهزة استقبال الرسائل وتحديد مصادر الاستقبال</p>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center">
+        <select id="dev-filter-branch" class="w-auto min-w-[160px]" onchange="loadDevices()">
+          <option value="">كل الفروع</option>
+        </select>
+        <select id="dev-filter-role" class="w-auto min-w-[180px]" onchange="loadDevices()">
+          <option value="">كل الأقسام</option>
+          <option value="sender">أجهزة الجلب والإرسال</option>
+          <option value="receiver">أجهزة الاستقبال</option>
+        </select>
+        <button onclick="loadDevices()" class="chip">تحديث</button>
+      </div>
+    </section>
+
+    <section class="card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[1060px]">
+          <thead><tr>
+            <th>تسمية الجهاز / المعرف</th>
+            <th>الفرع والقسم</th>
+            <th>المستخدم / الرقم</th>
+            <th>الاتصال والتخويل</th>
+            <th>صلاحية الإرسال / الاستقبال</th>
             <th>آخر ظهور</th>
-            <th>طلب الوصول</th>
             <th>إجراءات</th>
           </tr></thead>
           <tbody id="devices-tbody"></tbody>
@@ -372,29 +466,35 @@
     </section>
   </div>
 
-  <!-- ==================== TAB 5: ADMIN FETCH COMMANDS & SEPARATE RESULTS TABLE ==================== -->
+  <!-- ==================== TAB 6: ADMIN FETCH COMMANDS & SEPARATE RESULTS TABLE ==================== -->
   <div id="tab-commands" class="hidden space-y-6">
     <section class="card p-5 space-y-4 no-print">
       <div>
-        <h2 class="font-extrabold text-lg acc-text">إرسال أمر جلب إشعارات من الهاتف</h2>
-        <p class="text-xs text-slate-400 mt-0.5">يُرسل الأمر فوراً عبر WebSocket (إن كان الجهاز متصلاً) أو عند فحص الأوامر عبر HTTP Polling، وتظهر نتائجه في الجدول المنفصل أدناه فور انتهاء الجلب</p>
+        <h2 class="font-extrabold text-lg acc-text">إرسال أمر جلب رسائل وإيداعات وتوجيهها للأجهزة</h2>
+        <p class="text-xs text-slate-400 mt-0.5">جلب الرسائل من أي فرع أو جهاز وتوجيهها اختيارياً للأجهزة المستقبلة الأخرى، مع عرض النتائج في جدول منفصل فور الانتهاء</p>
       </div>
 
       <form onsubmit="submitFetchCommand(event)" class="space-y-4">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
           <div>
-            <label class="block text-xs text-slate-400 mb-1.5">الجهاز المستهدف</label>
+            <label class="block text-xs text-slate-400 mb-1.5">الفرع</label>
+            <select id="cmd-branch" onchange="filterCommandDevices()">
+              <option value="">جميع الفروع</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1.5">الجهاز المصدر</label>
             <select id="cmd-device">
               <option value="ALL">جميع الأجهزة المخوّلة (ALL)</option>
             </select>
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1.5">من تاريخ ووقت</label>
-            <input id="cmd-from" type="datetime-local" required>
+            <input id="cmd-from" type="datetime-local" required oninput="updateCmdQueuePreview()" onchange="updateCmdQueuePreview()">
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1.5">إلى تاريخ ووقت</label>
-            <input id="cmd-to" type="datetime-local" required>
+            <input id="cmd-to" type="datetime-local" required oninput="updateCmdQueuePreview()" onchange="updateCmdQueuePreview()">
           </div>
         </div>
 
@@ -406,17 +506,33 @@
           <button type="button" onclick="setCmdRange('month')" class="chip text-xs">هذا الشهر</button>
         </div>
 
-        <div class="space-y-2">
-          <label class="block text-xs text-slate-400">تحديد المحافظ</label>
-          <div class="flex flex-wrap gap-3 items-center bg-slate-900/60 border border-slate-800 rounded-xl p-3">
-            <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-bold text-emerald-300">
-              <input type="checkbox" id="cmd-all-wallets" checked onchange="toggleAllCmdWallets()">
-              <span>جميع المحافظ (ALL)</span>
-            </label>
-            <span class="text-slate-700">|</span>
-            <div id="cmd-wallet-boxes" class="flex flex-wrap gap-3"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="space-y-2">
+            <label class="block text-xs text-slate-400">تحديد المحافظ</label>
+            <div class="flex flex-wrap gap-3 items-center bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+              <label class="inline-flex items-center gap-2 cursor-pointer text-sm font-bold text-emerald-300">
+                <input type="checkbox" id="cmd-all-wallets" checked onchange="toggleAllCmdWallets()">
+                <span>جميع المحافظ (ALL)</span>
+              </label>
+              <span class="text-slate-700">|</span>
+              <div id="cmd-wallet-boxes" class="flex flex-wrap gap-3"></div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-xs text-slate-400">توجيه وإرسال النتائج للأجهزة المستقبلة</label>
+            <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 space-y-2">
+              <select id="cmd-forward-scope" onchange="toggleCmdForwardTargets()">
+                <option value="NONE">حفظ في السيرفر فقط (بدون إرسال لأجهزة أخرى)</option>
+                <option value="ALL_RECEIVERS">إرسال لجميع الأجهزة المستقبلة</option>
+                <option value="SPECIFIC">إرسال لأجهزة مستقبلة محددة</option>
+              </select>
+              <div id="cmd-forward-targets-box" class="hidden flex flex-wrap gap-3 pt-1"></div>
+            </div>
           </div>
         </div>
+
+        <div id="cmd-queue-preview" class="hidden rounded-xl border border-cyan-500/30 bg-cyan-950/20 px-4 py-3 text-xs text-cyan-200 flex items-center gap-2.5"></div>
 
         <div class="flex justify-end">
           <button type="submit" class="btn-acc px-6 py-2.5 rounded-xl flex items-center gap-2 text-sm">
@@ -427,28 +543,35 @@
       </form>
     </section>
 
+    <!-- Active & Recent Daily Fetch Queues -->
+    <section id="fetch-queues-section" class="card overflow-hidden border-emerald-500/30 no-print">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-3 flex-wrap bg-slate-900/50">
+        <div>
+          <h3 class="font-extrabold text-sm acc-text">طابور أوامر الجلب اليومية المتسلسل</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">عند جلب فترة تتعدى يوماً واحداً، يتم إرسال أمر لكل يوم على حدة تلقائياً فور اكتمال اليوم السابق لتخفيف الحمل على الهاتف والسيرفر</p>
+        </div>
+        <button onclick="loadQueues()" class="chip text-xs">تحديث الطابور</button>
+      </div>
+      <div id="fetch-queues-list" class="p-4 space-y-4">
+        <p class="text-xs text-slate-500 text-center py-4">لا توجد طوابير جلب يومية نشطة حالياً</p>
+      </div>
+    </section>
+
     <section class="card overflow-hidden no-print">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between">
         <h3 class="font-bold text-slate-200 text-sm">سجل أوامر الجلب</h3>
         <button onclick="loadCommands()" class="chip text-xs">تحديث السجل</button>
       </div>
       <div class="overflow-x-auto">
-        <table class="w-full min-w-[920px]">
+        <table class="w-full min-w-[940px]">
           <thead><tr>
-            <th>رقم الطلب</th>
-            <th>الجهاز</th>
-            <th>الفترة الزمنية</th>
-            <th>المحافظ</th>
-            <th>الحالة والتقدم</th>
-            <th>النتائج</th>
-            <th>إجراءات</th>
+            <th>رقم الطلب</th><th>المصدر</th><th>الفترة الزمنية</th><th>المحافظ</th><th>التوجيه</th><th>الحالة</th><th>النتائج</th><th>إجراءات</th>
           </tr></thead>
           <tbody id="commands-tbody"></tbody>
         </table>
       </div>
     </section>
 
-    <!-- Separate Table for Deposits Fetched by Admin Command -->
     <section id="fetched-results-card" class="card overflow-hidden border-cyan-500/40 hidden">
       <div class="p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-4 bg-cyan-950/20">
         <div>
@@ -456,14 +579,8 @@
           <p id="fetched-meta" class="text-xs text-slate-400 mt-0.5">—</p>
         </div>
         <div class="flex items-center gap-4 flex-wrap">
-          <div class="text-left">
-            <span class="text-xs text-slate-400">العدد:</span>
-            <b id="fetched-count" class="text-slate-100 tabular-nums mr-1">0</b>
-          </div>
-          <div class="text-left">
-            <span class="text-xs text-slate-400">الإجمالي:</span>
-            <b id="fetched-sum" class="acc-text tabular-nums mr-1">0 YER</b>
-          </div>
+          <div id="fetched-count-block"><span class="text-xs text-slate-400">العدد:</span> <b id="fetched-count" class="text-slate-100 tabular-nums mr-1">0</b></div>
+          <div id="fetched-sum-block"><span class="text-xs text-slate-400">الإجمالي:</span> <b id="fetched-sum" class="acc-text tabular-nums mr-1">0 YER</b></div>
           <button onclick="exportFetchedCSV()" class="chip text-xs no-print">تصدير CSV</button>
           <button onclick="el('fetched-results-card').classList.add('hidden')" class="chip text-xs no-print">إخفاء</button>
         </div>
@@ -471,14 +588,7 @@
       <div class="overflow-x-auto">
         <table class="w-full min-w-[880px]">
           <thead><tr>
-            <th>#</th>
-            <th>المحفظة</th>
-            <th>المبلغ</th>
-            <th>من</th>
-            <th>المرجع</th>
-            <th>الرصيد بعد</th>
-            <th>وقت العملية</th>
-            <th>حالة التخزين</th>
+            <th>#</th><th>المحفظة</th><th class="col-amount">المبلغ</th><th>من</th><th>المرجع</th><th class="col-amount">الرصيد بعد</th><th>وقت العملية</th><th>حالة التخزين</th>
           </tr></thead>
           <tbody id="fetched-tbody"></tbody>
         </table>
@@ -486,12 +596,100 @@
     </section>
   </div>
 
-  <!-- ==================== TAB 6: CUSTOM WALLET NAMES ==================== -->
+  <!-- ==================== TAB 7: USERS & PERMISSIONS (APP MANAGER) ==================== -->
+  <div id="tab-users" class="hidden space-y-6">
+    <!-- Self Display Preferences for App Manager -->
+    <section class="card p-5 space-y-4 border-emerald-500/30">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-lg acc-text">تفضيلات العرض الشخصية لمدير التطبيق</h2>
+          <p class="text-xs text-slate-400 mt-0.5">يمكنك إخفاء أعداد العمليات أو إجمالي المبالغ أو العمليات والإحصائيات نهائياً أو سجلات الأيام حتى على حسابك الشخصي</p>
+        </div>
+        <button onclick="saveSelfDisplayPrefs()" class="btn-acc px-5 py-2 rounded-xl text-xs">حفظ تفضيلات العرض</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+        <label class="flex items-center gap-2 bg-slate-900/70 border border-slate-800 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" id="self-can-ops">
+          <span>تحميل وعرض العمليات والإحصائيات</span>
+        </label>
+        <label class="flex items-center gap-2 bg-slate-900/70 border border-slate-800 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" id="self-can-counts">
+          <span>عرض عدد العمليات</span>
+        </label>
+        <label class="flex items-center gap-2 bg-slate-900/70 border border-slate-800 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" id="self-can-totals">
+          <span>عرض إجمالي المبالغ</span>
+        </label>
+        <label class="flex items-center gap-2 bg-slate-900/70 border border-slate-800 rounded-xl p-3 cursor-pointer">
+          <input type="checkbox" id="self-can-days">
+          <span>عرض سجلات الأيام</span>
+        </label>
+      </div>
+    </section>
+
+    <!-- Create User / Branch Manager -->
+    <section class="card p-5 space-y-4">
+      <div>
+        <h3 class="font-extrabold text-base text-slate-100">إضافة مسؤول فرع أو مستخدم جديد</h3>
+        <p class="text-xs text-slate-400 mt-0.5">أنشئ حساب مسؤول فرع أو مستخدم عادي وخصّص له الصلاحيات الدقيقة أو غيّر كلمة مرور أي حساب</p>
+      </div>
+      <form onsubmit="createUserForm(event)" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-5 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">اسم المستخدم</label>
+            <input id="nu-username" placeholder="manager1" required>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">الاسم الكامل</label>
+            <input id="nu-fullname" placeholder="أحمد محمد">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">رقم الهاتف</label>
+            <input id="nu-phone" placeholder="77XXXXXXX">
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">كلمة المرور</label>
+            <input id="nu-pass" type="password" placeholder="••••••••" required>
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">الدور والفرع</label>
+            <div class="flex gap-2">
+              <select id="nu-role">
+                <option value="branch_manager">مسؤول فرع</option>
+                <option value="viewer">مستخدم عادي</option>
+                <option value="app_manager">مدير تطبيق</option>
+              </select>
+              <select id="nu-branch">
+                <option value="">كل الفروع</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="btn-acc px-6 py-2.5 rounded-xl text-sm">إنشاء المستخدم</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Users Table -->
+    <section class="card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[960px]">
+          <thead><tr>
+            <th>المستخدم</th><th>الاسم / الهاتف</th><th>الدور</th><th>الفرع</th><th>الحالة</th><th>الصلاحيات</th><th>إجراءات</th>
+          </tr></thead>
+          <tbody id="users-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== TAB 8: CUSTOM WALLET NAMES ==================== -->
   <div id="tab-wallets" class="hidden space-y-6">
     <section class="card p-5 space-y-4">
       <div>
         <h2 class="font-extrabold text-lg acc-text">تخصيص أسماء المحافظ الاختيارية</h2>
-        <p class="text-xs text-slate-400 mt-0.5">اربط المعرّف البرمجي للمحفظة باسم عرض اختياري (مثال: Jaib ← جيب، MFloos ← الكريمي) ليظهر في كافة الجداول والتقارير</p>
+        <p class="text-xs text-slate-400 mt-0.5">اربط المعرّف البرمجي للمحفظة باسم عرض اختياري (مثال: Jaib ← جيب، MFloos ← الكريمي)</p>
       </div>
       <form onsubmit="saveNewWalletAlias(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
         <div class="md:col-span-4">
@@ -516,12 +714,7 @@
       <div class="overflow-x-auto">
         <table class="w-full min-w-[760px]">
           <thead><tr>
-            <th>معرّف المحفظة</th>
-            <th>الاسم المخصص (من الإدارة)</th>
-            <th>الاسم من التطبيق</th>
-            <th>اللون</th>
-            <th>عدد العمليات / المجموع</th>
-            <th>حفظ</th>
+            <th>معرّف المحفظة</th><th>الاسم المخصص</th><th>الاسم من التطبيق</th><th>اللون</th><th>الإحصائية</th><th>حفظ</th>
           </tr></thead>
           <tbody id="wallets-tbody"></tbody>
         </table>
@@ -529,9 +722,74 @@
     </section>
   </div>
 
+  <!-- ==================== TAB 9: REALTIME SYSTEM LOGS ==================== -->
+  <div id="tab-logs" class="hidden space-y-6">
+    <section class="card p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h2 class="font-extrabold text-lg acc-text">نافذة سجل النظام المباشر (Realtime WebSocket Logs)</h2>
+        <p class="text-xs text-slate-400 mt-0.5">تستقبل جميع الأحداث والمعلومات والتحذيرات والأخطاء فور حدوثها عبر WebSocket</p>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center">
+        <select id="log-filter-level" class="w-auto" onchange="loadLogs()">
+          <option value="">كل المستويات</option>
+          <option value="info">معلومات (info)</option>
+          <option value="warning">تحذيرات (warning)</option>
+          <option value="error">أخطاء (error)</option>
+        </select>
+        <select id="log-filter-cat" class="w-auto" onchange="loadLogs()">
+          <option value="">كل التصنيفات</option>
+          <option value="auth">المصادقة</option>
+          <option value="device">الأجهزة</option>
+          <option value="deposit">الإيداعات</option>
+          <option value="routing">التوجيه</option>
+          <option value="command">أوامر الجلب</option>
+          <option value="branch">الفروع</option>
+          <option value="user">المستخدمون</option>
+          <option value="wallet">المحافظ</option>
+        </select>
+        <button onclick="loadLogs()" class="chip text-xs">تحديث</button>
+        <button onclick="clearServerLogs()" id="btn-clear-logs" class="chip border-rose-500/40 text-rose-300 text-xs">مسح السجل</button>
+      </div>
+    </section>
+
+    <section class="card overflow-hidden">
+      <div class="overflow-x-auto max-h-[600px] overflow-y-auto">
+        <table class="w-full min-w-[880px]">
+          <thead class="sticky top-0 bg-slate-900 z-10"><tr>
+            <th>الوقت</th><th>المستوى</th><th>التصنيف</th><th>الرسالة</th><th>الجهاز / الفاعل</th>
+          </tr></thead>
+          <tbody id="logs-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
 </main>
 
-<!-- Detail Modal -->
+<!-- Branch Devices Organization Modal -->
+<div id="br-dev-modal" class="fixed inset-0 z-50 modal-bg hidden items-center justify-center p-4 no-print" onclick="if(event.target===this)closeBranchDevModal()">
+  <div class="card max-w-3xl w-full p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+      <div>
+        <h3 class="font-extrabold text-lg acc-text" id="bdm-title">تنظيم أجهزة الفرع</h3>
+        <p class="text-xs text-slate-400 mt-0.5">حدد الأجهزة المصرّح لها بجلب وإرسال الرسائل في الفرع، وحدد لكل جهاز مستقبل الأجهزة المرسلة التي يستقبل منها</p>
+      </div>
+      <button onclick="closeBranchDevModal()" class="chip">إغلاق</button>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3">
+        <h4 class="font-bold text-sm text-cyan-300">أجهزة الجلب والإرسال بالفرع</h4>
+        <div id="bdm-senders" class="space-y-2 text-xs"></div>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-4 space-y-3">
+        <h4 class="font-bold text-sm text-purple-300">الأجهزة المستقبلة بالفرع ومصادرها</h4>
+        <div id="bdm-receivers" class="space-y-3 text-xs"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Deposit Detail Modal -->
 <div id="modal" class="fixed inset-0 z-50 modal-bg hidden items-center justify-center p-4 no-print" onclick="if(event.target===this)closeModal()">
   <div class="card max-w-lg w-full p-6 space-y-4">
     <div class="flex justify-between items-center">
@@ -543,32 +801,180 @@
   </div>
 </div>
 
+<!-- Device Settings Modal -->
+<div id="dev-modal" class="fixed inset-0 z-50 modal-bg hidden items-center justify-center p-4 no-print" onclick="if(event.target===this)closeDevModal()">
+  <div class="card max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+      <h3 class="font-extrabold text-lg acc-text">إعدادات الجهاز والتحكم بالقسم</h3>
+      <button onclick="closeDevModal()" class="chip">إغلاق</button>
+    </div>
+    <form onsubmit="saveDeviceModal(event)" class="space-y-4 text-sm">
+      <input type="hidden" id="dm-id">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">تسمية الجهاز (لتمييزه)</label>
+          <input id="dm-name" placeholder="مثال: جوال الكاشير الرئيسي" required>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">الفرع</label>
+          <select id="dm-branch"></select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">قسم الجهاز</label>
+          <select id="dm-role" onchange="toggleDevModalRole()">
+            <option value="sender">قسم جلب وإرسال الرسائل (مرسل)</option>
+            <option value="receiver">قسم استقبال الرسائل (مستقبل)</option>
+            <option value="both">كلا القسمين (مرسل ومستقبل)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">حالة التشغيل</label>
+          <select id="dm-active">
+            <option value="1">نشط ومفعل</option>
+            <option value="0">موقوف</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">اسم المستخدم للجهاز</label>
+          <input id="dm-username">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">رقم الهاتف</label>
+          <input id="dm-phone">
+        </div>
+      </div>
+
+      <div id="dm-sender-box" class="bg-slate-900/60 border border-slate-800 rounded-xl p-3">
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" id="dm-can-send">
+          <span>السماح باستقبال الإيداعات والرسائل من هذا الجهاز</span>
+        </label>
+      </div>
+
+      <div id="dm-receiver-box" class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 space-y-2">
+        <label class="block text-xs text-slate-400">صلاحية الهاتف المستقبل — من أي جهاز يستقبل؟</label>
+        <select id="dm-receive-scope" onchange="toggleDevModalScope()">
+          <option value="ALL">يستقبل من جميع الأجهزة المرسلة بالفرع</option>
+          <option value="SPECIFIC">يستقبل من أجهزة محددة فقط</option>
+          <option value="ALL_BRANCHES">يستقبل من جميع الفروع (عام)</option>
+        </select>
+        <div id="dm-allowed-sources" class="hidden flex flex-wrap gap-3 pt-2"></div>
+      </div>
+
+      <div id="dm-password-box" class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 space-y-2 hidden">
+        <label class="block text-xs text-slate-400">تغيير كلمة مرور الجهاز (اختياري)</label>
+        <div class="flex gap-2">
+          <input id="dm-new-pass" type="password" placeholder="أدخل كلمة المرور الجديدة">
+          <button type="button" onclick="resetDevicePassword()" class="chip border-cyan-500/40 text-cyan-300 text-xs">تغيير كلمة المرور</button>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeDevModal()" class="chip">إلغاء</button>
+        <button type="submit" class="btn-acc px-6 py-2 rounded-xl">حفظ التغييرات</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- User Permissions Modal -->
+<div id="user-modal" class="fixed inset-0 z-50 modal-bg hidden items-center justify-center p-4 no-print" onclick="if(event.target===this)closeUserModal()">
+  <div class="card max-w-xl w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-center border-b border-slate-800 pb-3">
+      <h3 class="font-extrabold text-lg acc-text">تعديل صلاحيات وبيانات المستخدم</h3>
+      <button onclick="closeUserModal()" class="chip">إغلاق</button>
+    </div>
+    <form onsubmit="saveUserModal(event)" class="space-y-4 text-sm">
+      <input type="hidden" id="um-id">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">اسم المستخدم</label>
+          <input id="um-username" required>
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">الاسم الكامل</label>
+          <input id="um-fullname">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">رقم الهاتف</label>
+          <input id="um-phone">
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">الدور</label>
+          <select id="um-role">
+            <option value="branch_manager">مسؤول فرع</option>
+            <option value="viewer">مستخدم عادي</option>
+            <option value="app_manager">مدير تطبيق</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs text-slate-400 mb-1">الفرع</label>
+          <select id="um-branch"></select>
+        </div>
+      </div>
+      <label class="flex items-center gap-2 cursor-pointer">
+        <input type="checkbox" id="um-active">
+        <span>الحساب نشط (إلغاء التحديد يوقف المسؤول/المستخدم عن الدخول)</span>
+      </label>
+
+      <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 space-y-2">
+        <div class="font-bold text-xs text-emerald-300 mb-2">الصلاحيات المخصصة:</div>
+        <div id="um-perms-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+      </div>
+
+      <div class="bg-slate-900/60 border border-slate-800 rounded-xl p-3 space-y-2">
+        <label class="block text-xs text-slate-400">تغيير كلمة مرور المستخدم</label>
+        <div class="flex gap-2">
+          <input id="um-new-pass" type="password" placeholder="كلمة مرور جديدة">
+          <button type="button" onclick="resetUserPassword()" class="chip border-cyan-500/40 text-cyan-300 text-xs">تغيير كلمة المرور</button>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="closeUserModal()" class="chip">إلغاء</button>
+        <button type="submit" class="btn-acc px-6 py-2 rounded-xl">حفظ الصلاحيات</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <script>
 const TOKEN = "{{ token }}";
 const TODAY = "{{ today }}";
 const INITIAL_TAB = "{{ initial_tab or 'operations' }}";
+const ROLE = "{{ role }}";
+const USER_ID = {{ user_id or 0 }};
+const USER_BRANCH_ID = {{ branch_id if branch_id is not none else 'null' }};
+let PERMS = {{ permissions_json | safe }};
 
 let activeTab = 'operations';
 let page = 1, limit = 50, totalPages = 1;
 let walletFilter = '';
 let muted = localStorage.getItem('muted') === '1';
-let socket = null, reconnectTimer = null;
+let socket = null, logsSocket = null, reconnectTimer = null;
 let lastMatrixData = null;
 
-// Days page state
-let allDaysList = [];
-let selectedDayDate = '';
-let dayMode = 'table';
-let currentDayItems = [];
-let currentDayMatrix = null;
-
-// Fetched command items state
-let currentFetchedReqId = '';
-let currentFetchedItems = [];
+let allDaysList = [], selectedDayDate = '', dayMode = 'table', currentDayItems = [], currentDayMatrix = null;
+let currentFetchedReqId = '', currentFetchedItems = [];
+let cachedBranches = [], cachedDevices = [], cachedUsers = [];
+let unreadLogErrors = 0;
+const seenLogIds = new Set();
 
 const el = id => document.getElementById(id);
 const ICON_BELL = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span>الصوت مفعل</span>`;
 const ICON_BELL_OFF = `<svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><path d="M18 8a6 6 0 0 0-9.33-5"/><line x1="1" y1="1" x2="23" y2="23"/></svg><span>صامت</span>`;
+
+const PERM_LABELS = [
+  ['can_view_operations', 'تحميل وعرض العمليات والإحصائيات'],
+  ['can_view_counts', 'عرض عدد عمليات الإيداعات'],
+  ['can_view_totals', 'عرض إجمالي المبالغ'],
+  ['can_view_days', 'عرض سجلات الأيام'],
+  ['can_control_devices', 'التحكم بأجهزة الإرسال والاستقبال'],
+  ['can_authorize_devices', 'تخويل وإيقاف الأجهزة'],
+  ['can_fetch_messages', 'جلب الرسائل وإرسالها للأجهزة'],
+  ['can_manage_wallets', 'التحكم بتخصيص المحافظ'],
+  ['can_view_logs', 'عرض سجل النظام المباشر (Logs)']
+];
 
 function fmt(n){ return (Number(n ?? 0)).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
 function esc(s){ const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
@@ -590,19 +996,68 @@ function showToast(title, msg, tone = 'emerald'){
 
 async function api(url, opts = {}){
   const r = await fetch(url, opts);
-  if (r.status === 401 || r.status === 403) {
-    location.href = '/login?next=/dashboard';
+  if (r.status === 401) { location.href = '/login?next=/dashboard'; return null; }
+  if (r.status === 403) {
+    let err = {}; try { err = await r.json(); } catch {}
+    showToast('غير مسموح', err.detail || 'ليس لديك صلاحية لهذا الإجراء', 'rose');
     return null;
   }
   return r.json();
 }
 
+function applyPermissionsUI(){
+  const vis = {
+    operations: !!PERMS.can_view_operations,
+    days: !!(PERMS.can_view_days && PERMS.can_view_operations),
+    matrix: !!PERMS.can_view_operations,
+    branches: !!PERMS.can_manage_branches,
+    devices: !!(PERMS.can_control_devices || PERMS.can_authorize_devices),
+    commands: !!PERMS.can_fetch_messages,
+    users: !!PERMS.can_manage_users,
+    wallets: !!PERMS.can_manage_wallets,
+    logs: !!PERMS.can_view_logs
+  };
+  Object.entries(vis).forEach(([t, show]) => {
+    el('nav-' + t).classList.toggle('hidden', !show);
+  });
+  el('kpi-today-count').classList.toggle('hidden', !PERMS.can_view_operations || !PERMS.can_view_counts);
+  el('kpi-today-sum').classList.toggle('hidden', !PERMS.can_view_operations || !PERMS.can_view_totals);
+  ['day-count-block', 'm-count-block', 'fetched-count-block', 'total-txt'].forEach(id => {
+    if (el(id)) el(id).classList.toggle('hidden', !PERMS.can_view_counts);
+  });
+  ['day-total-block', 'm-total-block', 'fetched-sum-block'].forEach(id => {
+    if (el(id)) el(id).classList.toggle('hidden', !PERMS.can_view_totals);
+  });
+  if (el('link-to-days')) el('link-to-days').classList.toggle('hidden', !vis.days);
+  if (el('link-to-wallets')) el('link-to-wallets').classList.toggle('hidden', !vis.wallets);
+  if (el('btn-clear-logs')) el('btn-clear-logs').classList.toggle('hidden', !(ROLE === 'app_manager' || ROLE === 'admin'));
+
+  // Sync self display preferences checkboxes
+  if (el('self-can-ops')) {
+    el('self-can-ops').checked = !!PERMS.can_view_operations;
+    el('self-can-counts').checked = !!PERMS.can_view_counts;
+    el('self-can-totals').checked = !!PERMS.can_view_totals;
+    el('self-can-days').checked = !!PERMS.can_view_days;
+  }
+  return vis;
+}
+
 function switchTab(tab){
+  const vis = applyPermissionsUI();
+  if (!vis[tab]) {
+    const firstAllowed = Object.keys(vis).find(k => vis[k]);
+    if (!firstAllowed) return;
+    tab = firstAllowed;
+  }
   activeTab = tab;
-  ['operations', 'days', 'matrix', 'devices', 'commands', 'wallets'].forEach(t => {
+  ['operations', 'days', 'matrix', 'branches', 'devices', 'commands', 'users', 'wallets', 'logs'].forEach(t => {
     el('tab-' + t).classList.toggle('hidden', t !== tab);
     el('nav-' + t).classList.toggle('on', t === tab);
   });
+  if (tab === 'logs') {
+    unreadLogErrors = 0;
+    el('badge-logs-err').classList.add('hidden');
+  }
   refreshActiveTab();
 }
 
@@ -610,16 +1065,19 @@ function refreshActiveTab(){
   if (activeTab === 'operations') loadAll();
   else if (activeTab === 'days') loadDaysPage();
   else if (activeTab === 'matrix') loadMatrix();
-  else if (activeTab === 'devices') loadDevices();
-  else if (activeTab === 'commands') { loadDevices(true); loadWalletsConfig(true); loadCommands(); }
+  else if (activeTab === 'branches') loadBranches();
+  else if (activeTab === 'devices') { loadBranches(true); loadDevices(); }
+  else if (activeTab === 'commands') { loadBranches(true); loadDevices(true); loadWalletsConfig(true); loadQueues(); loadCommands(); }
+  else if (activeTab === 'users') { loadBranches(true); loadUsers(); }
   else if (activeTab === 'wallets') loadWalletsConfig();
+  else if (activeTab === 'logs') loadLogs();
 }
 
 async function loadStats(){
   const s = await api('/api/stats?date=' + encodeURIComponent(TODAY));
   if (!s) return;
-  el('st-tc').textContent = fmt(s.today_count);
-  el('st-ts').textContent = fmt(s.today_sum);
+  if (PERMS.can_view_counts) el('st-tc').textContent = fmt(s.today_count);
+  if (PERMS.can_view_totals) el('st-ts').textContent = fmt(s.today_sum);
   el('st-conn').textContent = fmt(s.connected_devices ?? 0);
   el('st-pend').textContent = fmt(s.pending_devices ?? 0);
 
@@ -635,7 +1093,11 @@ async function loadStats(){
     <div class="chip flex items-center gap-2" style="border-color:${w.wallet_color || '#334155'}">
       <span class="w-2.5 h-2.5 rounded-full" style="background:${w.wallet_color || '#64748b'}"></span>
       <b>${esc(w.wallet_display_name || w.wallet_name)}</b>
-      <span class="text-slate-400">${fmt(w.cnt)} عملية · ${fmt(w.total)} YER</span>
+      <span class="text-slate-400">
+        ${w.cnt != null ? fmt(w.cnt) + ' عملية' : ''}
+        ${w.cnt != null && w.total != null ? ' · ' : ''}
+        ${w.total != null ? fmt(w.total) + ' YER' : ''}
+      </span>
     </div>`).join('') || '<span class="text-slate-500 text-sm">لا توجد إيداعات لليوم حتى الآن</span>';
 
   el('wchips').innerHTML = `<span class="chip ${walletFilter === '' ? 'on' : ''}" onclick="walletFilter='';page=1;loadAll()">الكل</span>` +
@@ -643,6 +1105,7 @@ async function loadStats(){
 }
 
 async function loadAll(){
+  if (!PERMS.can_view_operations) { await loadStats(); return; }
   const p = new URLSearchParams({
     page, limit,
     search: el('f-search').value,
@@ -654,7 +1117,8 @@ async function loadAll(){
   });
   const d = await api('/api/deposits?' + p.toString());
   if (!d) return;
-  totalPages = Math.max(1, Math.ceil((d.total || 0) / limit));
+  const totalCount = d.total ?? (d.items || []).length;
+  totalPages = Math.max(1, Math.ceil(totalCount / limit));
   if (page > totalPages) page = totalPages;
   el('tbody').innerHTML = (d.items || []).map(r => {
     const c = r.wallet_color || '#64748b';
@@ -672,7 +1136,7 @@ async function loadAll(){
         <td class="text-xs text-slate-500">${esc(r.source_type || '')}</td>
       </tr>`;
   }).join('') || `<tr><td colspan="10" class="text-center py-10 text-slate-500">لا توجد إيداعات لليوم حتى الآن</td></tr>`;
-  el('total-txt').textContent = `إجمالي اليوم: ${fmt(d.total)} عملية`;
+  if (PERMS.can_view_counts && d.total != null) el('total-txt').textContent = `إجمالي اليوم: ${fmt(d.total)} عملية`;
   el('page-txt').textContent = `${page} / ${totalPages}`;
   await loadStats();
 }
@@ -686,7 +1150,7 @@ async function openDetail(id){
 function showDetailModalObj(r){
   el('modal-body').innerHTML = [
     ['المحفظة', r.wallet_display_name || r.wallet_name],
-    ['المبلغ', fmt(r.amount) + ' ' + (r.currency || '')],
+    ['المبلغ', r.amount == null ? 'مخفي' : (fmt(r.amount) + ' ' + (r.currency || ''))],
     ['من', r.payer_name],
     ['المرجع', r.reference_number],
     ['الرصيد بعد', r.balance_after != null ? fmt(r.balance_after) : '—'],
@@ -701,18 +1165,15 @@ function showDetailModalObj(r){
 }
 function closeModal(){ el('modal').classList.replace('flex', 'hidden'); }
 
-/* ---------- Admin Days Page ---------- */
+/* ---------- Days Page ---------- */
 async function loadDaysPage(){
   const res = await api('/api/admin/days');
   if (!res) return;
   allDaysList = res.days || [];
   el('days-count-badge').textContent = `${allDaysList.length} يوم`;
   renderDaysList();
-  if (!selectedDayDate && allDaysList.length > 0) {
-    selectDay(allDaysList[0].date);
-  } else if (selectedDayDate) {
-    selectDay(selectedDayDate);
-  }
+  if (!selectedDayDate && allDaysList.length > 0) selectDay(allDaysList[0].date);
+  else if (selectedDayDate) selectDay(selectedDayDate);
 }
 
 function renderDaysList(){
@@ -729,10 +1190,11 @@ function renderDaysList(){
           </div>
           <span class="text-xs font-mono text-slate-400">${esc(d.date)}</span>
         </div>
+        ${(d.count != null || d.total != null) ? `
         <div class="flex items-center justify-between mt-2 text-xs">
-          <span class="text-slate-400">${fmt(d.count)} عملية</span>
-          <span class="font-extrabold text-emerald-300 tabular-nums">${fmt(d.total)} YER</span>
-        </div>
+          ${d.count != null ? `<span class="text-slate-400">${fmt(d.count)} عملية</span>` : '<span></span>'}
+          ${d.total != null ? `<span class="font-extrabold text-emerald-300 tabular-nums">${fmt(d.total)} YER</span>` : ''}
+        </div>` : ''}
       </div>`;
   }).join('') || `<div class="text-center py-8 text-xs text-slate-500">لا توجد أيام مطابقة</div>`;
 }
@@ -741,27 +1203,26 @@ async function selectDay(dateStr){
   selectedDayDate = dateStr;
   renderDaysList();
   const dayMeta = allDaysList.find(d => d.date === dateStr) || { date: dateStr, day_name: '', count: 0, total: 0, wallets: [] };
-
   el('day-title').textContent = `${dayMeta.day_name ? dayMeta.day_name + ' — ' : ''}${dateStr}`;
   el('day-subtitle').textContent = dayMeta.is_today ? 'إيداعات اليوم الحالي' : 'إيداعات اليوم المحدد';
   el('day-wallets-bar').innerHTML = (dayMeta.wallets || []).map(w => `
     <span class="chip text-xs" style="border-color:${w.color || '#334155'}">
       <span class="w-2 h-2 rounded-full" style="background:${w.color || '#64748b'}"></span>
       <b>${esc(w.display_name)}</b>
-      <span class="text-slate-400">${fmt(w.count)} · ${fmt(w.total)} YER</span>
+      <span class="text-slate-400">${w.count != null ? fmt(w.count) : ''} ${w.total != null ? '· ' + fmt(w.total) + ' YER' : ''}</span>
     </span>`).join('');
 
   const [depRes, matRes] = await Promise.all([
-    api(`/api/deposits?date_from=${encodeURIComponent(dateStr)}&date_to=${encodeURIComponent(dateStr)}&limit=500&sort=transaction_time&order=desc`),
+    api(`/api/deposits?date_from=${encodeURIComponent(dateStr)}&date_to=${encodeURIComponent(dateStr)}&limit=500&sort=timestamp&order=desc`),
     api(`/api/reports/wallets?date_from=${encodeURIComponent(dateStr)}&date_to=${encodeURIComponent(dateStr)}`)
   ]);
 
   currentDayItems = (depRes && depRes.items) || [];
   currentDayMatrix = matRes || null;
 
+  if (PERMS.can_view_counts) el('day-count').textContent = fmt(currentDayItems.length);
   const totalAmt = currentDayItems.reduce((acc, it) => acc + Number(it.amount || 0), 0);
-  el('day-count').textContent = fmt(currentDayItems.length);
-  el('day-total').textContent = fmt(totalAmt) + ' YER';
+  if (PERMS.can_view_totals) el('day-total').textContent = fmt(totalAmt) + ' YER';
 
   el('day-tbody').innerHTML = currentDayItems.map((r, idx) => {
     const c = r.wallet_color || '#64748b';
@@ -769,7 +1230,7 @@ async function selectDay(dateStr){
       <tr class="cursor-pointer" onclick="openDetail(${r.id})">
         <td class="text-slate-500 tabular-nums">${idx + 1}</td>
         <td><span class="badge" style="background:${c}22;color:${c}">${esc(r.wallet_display_name || r.wallet_name || '—')}</span></td>
-        <td class="font-bold text-emerald-300 tabular-nums">${fmt(r.amount)} <span class="text-xs text-slate-500">${esc(r.currency || '')}</span></td>
+        <td class="font-bold text-emerald-300 tabular-nums">${fmt(r.amount)}</td>
         <td>${esc(r.payer_name || '—')}</td>
         <td class="tabular-nums text-slate-300">${esc(r.reference_number || '—')}</td>
         <td class="text-slate-300 tabular-nums">${r.balance_after != null ? fmt(r.balance_after) : '—'}</td>
@@ -791,265 +1252,604 @@ function switchDayMode(mode){
 
 function exportDayCSV(){
   if (!currentDayItems.length) return;
-  const lines = [['#', 'المحفظة', 'المبلغ', 'العملة', 'من', 'المرجع', 'الرصيد بعد', 'وقت العملية', 'المصدر'].join(',')];
+  const lines = [['#', 'المحفظة', 'المبلغ', 'العملة', 'من', 'المرجع', 'وقت العملية'].join(',')];
   currentDayItems.forEach((r, idx) => {
-    lines.push([
-      idx + 1,
-      `"${(r.wallet_display_name || r.wallet_name || '').replace(/"/g, '""')}"`,
-      r.amount ?? 0,
-      `"${r.currency || ''}"`,
-      `"${(r.payer_name || '').replace(/"/g, '""')}"`,
-      `"${(r.reference_number || '').replace(/"/g, '""')}"`,
-      r.balance_after ?? '',
-      `"${(r.transaction_time || r.received_at || '').replace(/"/g, '""')}"`,
-      `"${(r.source_type || '').replace(/"/g, '""')}"`
-    ].join(','));
+    lines.push([idx + 1, `"${(r.wallet_display_name || r.wallet_name || '').replace(/"/g, '""')}"`, r.amount ?? '', `"${r.currency || ''}"`, `"${(r.payer_name || '').replace(/"/g, '""')}"`, `"${(r.reference_number || '').replace(/"/g, '""')}"`, `"${r.transaction_time || r.received_at || ''}"`].join(','));
   });
   const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `day_deposits_${selectedDayDate || TODAY}.csv`;
-  a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `day_${selectedDayDate || TODAY}.csv`; a.click();
 }
 
-/* ---------- Shared Wallet Matrix Renderer ---------- */
+/* ---------- Matrix Renderer ---------- */
 function renderMatrixInto(headId, bodyId, footId, data){
   const cols = (data && data.wallets) || [];
   if (!cols.length) {
     el(headId).innerHTML = '';
-    el(bodyId).innerHTML = `<tr><td class="text-center py-12 text-slate-500">لا توجد إيداعات مطابقة لعرضها في جدول المحافظ</td></tr>`;
+    el(bodyId).innerHTML = `<tr><td class="text-center py-12 text-slate-500">لا توجد إيداعات مطابقة لعرضها</td></tr>`;
     el(footId).innerHTML = '';
     return;
   }
-
   el(headId).innerHTML = `<tr>
     <th style="width:48px">#</th>
-    ${cols.map(c => `
-      <th>
-        <div class="flex flex-col items-center gap-1 py-1">
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full" style="background:${esc(c.color)}"></span>
-            <span class="text-slate-100 font-bold text-sm">${esc(c.display_name)}</span>
-          </div>
-          <span class="text-[11px] text-slate-400 font-normal">${fmt(c.count)} عملية</span>
-        </div>
-      </th>
-    `).join('')}
+    ${cols.map(c => `<th><div class="flex flex-col items-center gap-1 py-1"><div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full" style="background:${esc(c.color)}"></span><span class="text-slate-100 font-bold text-sm">${esc(c.display_name)}</span></div>${PERMS.can_view_counts && c.count != null ? `<span class="text-[11px] text-slate-400 font-normal">${fmt(c.count)} عملية</span>` : ''}</div></th>`).join('')}
   </tr>`;
 
   let bodyHtml = '';
   for (let i = 0; i < data.max_rows; i++) {
-    bodyHtml += `<tr>
-      <td class="text-slate-500 text-xs tabular-nums">${i + 1}</td>
-      ${cols.map(c => {
-        const entry = c.entries[i];
-        if (!entry) return `<td class="text-slate-700">—</td>`;
-        return `<td class="cursor-pointer hover:bg-emerald-500/10" onclick="openDetail(${entry.id})">
-          <div class="font-bold text-emerald-300 tabular-nums">${fmt(entry.amount)}</div>
-          <div class="text-[11px] text-slate-400 truncate max-w-[140px] mx-auto">${esc(entry.payer_name || entry.reference_number || '')}</div>
-        </td>`;
-      }).join('')}
-    </tr>`;
+    bodyHtml += `<tr><td class="text-slate-500 text-xs tabular-nums">${i + 1}</td>${cols.map(c => {
+      const entry = c.entries[i];
+      if (!entry) return `<td class="text-slate-700">—</td>`;
+      return `<td class="cursor-pointer hover:bg-emerald-500/10" onclick="openDetail(${entry.id})"><div class="font-bold text-emerald-300 tabular-nums">${fmt(entry.amount)}</div><div class="text-[11px] text-slate-400 truncate max-w-[140px] mx-auto">${esc(entry.payer_name || entry.reference_number || '')}</div></td>`;
+    }).join('')}</tr>`;
   }
   el(bodyId).innerHTML = bodyHtml;
 
-  el(footId).innerHTML = `
-    <tr class="bg-slate-900/80 font-bold">
-      <td class="text-xs text-slate-400">العدد</td>
-      ${cols.map(c => `<td class="text-slate-300 tabular-nums text-xs">${fmt(c.count)} عملية</td>`).join('')}
-    </tr>
-    <tr class="bg-emerald-950/30 font-extrabold">
-      <td class="text-xs text-emerald-300">الإجمالي</td>
-      ${cols.map(c => `<td class="text-emerald-300 tabular-nums text-base">${fmt(c.total)}</td>`).join('')}
-    </tr>
-    <tr class="bg-slate-900 font-extrabold">
-      <td colspan="${cols.length + 1}" class="py-3 text-center">
-        <span class="text-slate-300 text-sm ml-3">الإجمالي الكلي لجميع المحافظ (${fmt(data.grand_count)} عملية):</span>
-        <span class="acc-text text-xl tabular-nums">${fmt(data.grand_total)} YER</span>
-      </td>
-    </tr>`;
+  let footHtml = '';
+  if (PERMS.can_view_counts) {
+    footHtml += `<tr class="bg-slate-900/80 font-bold"><td class="text-xs text-slate-400">العدد</td>${cols.map(c => `<td class="text-slate-300 tabular-nums text-xs">${fmt(c.count)} عملية</td>`).join('')}</tr>`;
+  }
+  if (PERMS.can_view_totals) {
+    footHtml += `<tr class="bg-emerald-950/30 font-extrabold"><td class="text-xs text-emerald-300">الإجمالي</td>${cols.map(c => `<td class="text-emerald-300 tabular-nums text-base">${fmt(c.total)}</td>`).join('')}</tr>`;
+    footHtml += `<tr class="bg-slate-900 font-extrabold"><td colspan="${cols.length + 1}" class="py-3 text-center"><span class="text-slate-300 text-sm ml-3">الإجمالي الكلي لجميع المحافظ:</span><span class="acc-text text-xl tabular-nums">${fmt(data.grand_total)} YER</span></td></tr>`;
+  }
+  el(footId).innerHTML = footHtml;
 }
 
 async function loadMatrix(){
-  const p = new URLSearchParams({
-    search: el('m-search').value,
-    date_from: el('m-from').value,
-    date_to: el('m-to').value
-  });
+  const p = new URLSearchParams({ search: el('m-search').value, date_from: el('m-from').value, date_to: el('m-to').value });
   const data = await api('/api/reports/wallets?' + p.toString());
   if (!data) return;
   lastMatrixData = data;
-  el('m-grand-count').textContent = fmt(data.grand_count);
-  el('m-grand-total').textContent = fmt(data.grand_total) + ' YER';
+  if (PERMS.can_view_counts && data.grand_count != null) el('m-grand-count').textContent = fmt(data.grand_count);
+  if (PERMS.can_view_totals && data.grand_total != null) el('m-grand-total').textContent = fmt(data.grand_total) + ' YER';
   renderMatrixInto('matrix-head', 'matrix-body', 'matrix-foot', data);
 }
-
-function resetMatrixFilters(onlyToday){
-  el('m-search').value = '';
-  el('m-from').value = onlyToday ? TODAY : '';
-  el('m-to').value = onlyToday ? TODAY : '';
-  loadMatrix();
-}
-
+function resetMatrixFilters(onlyToday){ el('m-search').value = ''; el('m-from').value = onlyToday ? TODAY : ''; el('m-to').value = onlyToday ? TODAY : ''; loadMatrix(); }
 function exportMatrixCSV(){
   if (!lastMatrixData || !(lastMatrixData.wallets || []).length) return;
   const cols = lastMatrixData.wallets;
-  const lines = [];
-  lines.push(['#', ...cols.map(c => `"${(c.display_name || '').replace(/"/g, '""')}"`)].join(','));
-  for (let i = 0; i < lastMatrixData.max_rows; i++) {
-    lines.push([i + 1, ...cols.map(c => c.entries[i] ? c.entries[i].amount : '')].join(','));
-  }
-  lines.push(['"إجمالي المحفظة"', ...cols.map(c => c.total)].join(','));
-  lines.push(['"الإجمالي الكلي"', lastMatrixData.grand_total].join(','));
+  const lines = [['#', ...cols.map(c => `"${(c.display_name || '').replace(/"/g, '""')}"`)].join(',')];
+  for (let i = 0; i < lastMatrixData.max_rows; i++) lines.push([i + 1, ...cols.map(c => c.entries[i] ? (c.entries[i].amount ?? '') : '')].join(','));
+  lines.push(['"إجمالي المحفظة"', ...cols.map(c => c.total ?? '')].join(','));
+  lines.push(['"الإجمالي الكلي"', lastMatrixData.grand_total ?? ''].join(','));
   const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `wallet_matrix_${new Date().toISOString().slice(0, 10)}.csv`;
-  a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `wallet_matrix_${TODAY}.csv`; a.click();
 }
 
-/* ---------- Devices Management ---------- */
+/* ---------- Branches CRUD ---------- */
+async function loadBranches(onlySelects = false){
+  const res = await api('/api/admin/branches');
+  if (!res) return;
+  cachedBranches = res.items || [];
+
+  const optsHtml = cachedBranches.map(b => `<option value="${b.id}">${esc(b.name)}${b.is_active ? '' : ' (موقوف)'}</option>`).join('');
+  el('dev-filter-branch').innerHTML = `<option value="">كل الفروع</option>` + optsHtml;
+  el('dm-branch').innerHTML = `<option value="">بدون فرع</option>` + optsHtml;
+  if (el('nu-branch')) el('nu-branch').innerHTML = `<option value="">كل الفروع</option>` + optsHtml;
+  if (el('um-branch')) el('um-branch').innerHTML = `<option value="">كل الفروع</option>` + optsHtml;
+  populateCommandBranches();
+
+  if (onlySelects) return;
+
+  el('branches-tbody').innerHTML = cachedBranches.map(b => `
+    <tr>
+      <td class="text-slate-500 tabular-nums">${b.id}</td>
+      <td><div class="font-bold text-slate-100">${esc(b.name)}</div><div class="text-xs text-slate-400">${esc(b.description || '')}</div></td>
+      <td class="font-mono text-xs text-slate-300">${esc(b.code || '—')}</td>
+      <td class="tabular-nums text-cyan-300">${fmt(b.sender_count)}</td>
+      <td class="tabular-nums text-emerald-300">${fmt(b.receiver_count)}</td>
+      <td class="tabular-nums text-slate-300">${fmt(b.manager_count)}</td>
+      <td><span class="badge ${b.is_active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${b.is_active ? 'نشط' : 'موقوف'}</span></td>
+      <td>
+        <div class="flex gap-1.5 flex-wrap">
+          <button onclick="openBranchDevModal(${b.id}, '${escAttr(b.name)}')" class="chip text-xs border-emerald-500/40 text-emerald-300">تنظيم أجهزة الفرع</button>
+          <button onclick="el('dev-filter-branch').value='${b.id}';switchTab('devices')" class="chip text-xs border-cyan-500/40 text-cyan-300">قائمة الأجهزة</button>
+          <button onclick="editBranch(${b.id})" class="chip text-xs">تعديل</button>
+          <button onclick="toggleBranch(${b.id}, ${!b.is_active})" class="chip text-xs border-amber-500/40 text-amber-300">${b.is_active ? 'إيقاف' : 'تفعيل'}</button>
+          <button onclick="deleteBranch(${b.id}, '${escAttr(b.name)}')" class="chip text-xs border-rose-500/40 text-rose-300">حذف</button>
+        </div>
+      </td>
+    </tr>
+  `).join('') || `<tr><td colspan="8" class="text-center py-8 text-slate-500">لا توجد فروع</td></tr>`;
+}
+
+function editBranch(id){
+  const b = cachedBranches.find(x => x.id === id);
+  if (!b) return;
+  el('br-id').value = b.id;
+  el('br-name').value = b.name;
+  el('br-code').value = b.code || '';
+  el('br-desc').value = b.description || '';
+  el('br-submit-btn').textContent = 'تحديث الفرع';
+}
+function resetBranchForm(){
+  el('br-id').value = ''; el('br-name').value = ''; el('br-code').value = ''; el('br-desc').value = '';
+  el('br-submit-btn').textContent = 'حفظ الفرع';
+}
+async function saveBranchForm(e){
+  e.preventDefault();
+  const bid = el('br-id').value;
+  const payload = { name: el('br-name').value.trim(), code: el('br-code').value.trim(), description: el('br-desc').value.trim(), is_active: true };
+  const url = bid ? `/api/admin/branches/${bid}` : '/api/admin/branches';
+  const method = bid ? 'PUT' : 'POST';
+  const res = await api(url, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+  if (res && res.ok) {
+    showToast('تم الحفظ', bid ? 'تم تحديث بيانات الفرع' : 'تم إنشاء الفرع بنجاح');
+    resetBranchForm();
+    loadBranches();
+  }
+}
+async function toggleBranch(id, active){
+  const res = await api(`/api/admin/branches/${id}/toggle`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ is_active: active }) });
+  if (res && res.ok) { showToast('تم التحديث', active ? 'تم تفعيل الفرع' : 'تم إيقاف الفرع'); loadBranches(); }
+}
+async function deleteBranch(id, name){
+  if (!confirm(`حذف الفرع "${name}"؟ سيتم فك ارتباط الأجهزة والمستخدمين به.`)) return;
+  const res = await api(`/api/admin/branches/${id}`, { method: 'DELETE' });
+  if (res && res.ok) { showToast('تم الحذف', `تم حذف الفرع ${name}`); loadBranches(); }
+}
+
+async function openBranchDevModal(branchId, branchName){
+  const res = await api(`/api/admin/devices?branch_id=${branchId}`);
+  if (!res) return;
+  const devs = res.items || [];
+  el('bdm-title').textContent = `تنظيم أجهزة الفرع: ${branchName}`;
+  const senders = devs.filter(d => d.device_role === 'sender' || d.device_role === 'both');
+  const receivers = devs.filter(d => d.device_role === 'receiver' || d.device_role === 'both');
+
+  el('bdm-senders').innerHTML = senders.map(s => `
+    <label class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-lg p-2.5 cursor-pointer">
+      <div>
+        <div class="font-bold text-slate-100">${esc(s.device_name || s.device_id)}</div>
+        <div class="text-[11px] text-slate-400 font-mono">${esc(s.device_id)}</div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="${s.can_send_deposits ? 'text-emerald-300' : 'text-rose-400'}">${s.can_send_deposits ? 'يجلب ويرسل' : 'موقوف'}</span>
+        <input type="checkbox" ${s.can_send_deposits ? 'checked' : ''} onchange="toggleBranchSender(${branchId}, '${escAttr(branchName)}', '${escAttr(s.device_id)}', this.checked)">
+      </div>
+    </label>
+  `).join('') || '<p class="text-slate-500">لا توجد أجهزة جلب/إرسال في هذا الفرع</p>';
+
+  el('bdm-receivers').innerHTML = receivers.map(r => {
+    const allowed = new Set(r.allowed_sources || []);
+    return `
+      <div class="bg-slate-900 border border-slate-800 rounded-lg p-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="font-bold text-slate-100">${esc(r.device_name || r.device_id)}</span>
+          <select class="w-auto text-xs" onchange="updateBranchReceiverScope(${branchId}, '${escAttr(branchName)}', '${escAttr(r.device_id)}', this.value)">
+            <option value="ALL" ${r.receive_scope === 'ALL' ? 'selected' : ''}>يستقبل من كل أجهزة الفرع</option>
+            <option value="SPECIFIC" ${r.receive_scope === 'SPECIFIC' ? 'selected' : ''}>أجهزة محددة بالفرع</option>
+          </select>
+        </div>
+        ${r.receive_scope === 'SPECIFIC' ? `
+          <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-800">
+            ${senders.map(s => `
+              <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px]">
+                <input type="checkbox" class="bdm-src-${esc(r.device_id)}" value="${esc(s.device_id)}" ${allowed.has(s.device_id) ? 'checked' : ''} onchange="saveBranchReceiverSources('${escAttr(r.device_id)}')">
+                <span>${esc(s.device_name || s.device_id)}</span>
+              </label>
+            `).join('') || '<span class="text-slate-500">لا توجد أجهزة مرسلة بالفرع</span>'}
+          </div>
+        ` : ''}
+      </div>`;
+  }).join('') || '<p class="text-slate-500">لا توجد أجهزة مستقبلة في هذا الفرع</p>';
+
+  el('br-dev-modal').classList.replace('hidden', 'flex');
+}
+function closeBranchDevModal(){ el('br-dev-modal').classList.replace('flex', 'hidden'); }
+async function toggleBranchSender(branchId, branchName, deviceId, allow){
+  await api(`/api/admin/devices/${encodeURIComponent(deviceId)}`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ can_send_deposits: allow })
+  });
+  showToast('تم التحديث', allow ? 'تم السماح للجهاز بجلب وإرسال الرسائل' : 'تم إيقاف جلب وإرسال الرسائل للجهاز');
+  openBranchDevModal(branchId, branchName);
+}
+async function updateBranchReceiverScope(branchId, branchName, receiverId, scope){
+  await api(`/api/admin/devices/${encodeURIComponent(receiverId)}`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ receive_scope: scope })
+  });
+  openBranchDevModal(branchId, branchName);
+}
+async function saveBranchReceiverSources(receiverId){
+  const allowed_sources = Array.from(document.querySelectorAll(`.bdm-src-${CSS.escape(receiverId)}:checked`)).map(c => c.value);
+  await api(`/api/admin/devices/${encodeURIComponent(receiverId)}`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ receive_scope: 'SPECIFIC', allowed_sources })
+  });
+  showToast('تم التحديث', 'تم تحديث الأجهزة المرسلة المسموحة');
+}
+
+/* ---------- Devices Management & Routing ---------- */
 async function loadDevices(onlySelect = false){
-  const res = await api('/api/admin/devices');
+  const p = new URLSearchParams();
+  const fBranch = el('dev-filter-branch').value;
+  const fRole = el('dev-filter-role').value;
+  if (!onlySelect && fBranch) p.set('branch_id', fBranch);
+  if (!onlySelect && fRole) p.set('device_role', fRole);
+
+  const res = await api('/api/admin/devices?' + p.toString());
   if (!res) return;
   const items = res.items || [];
+  if (!fBranch && !fRole) cachedDevices = items;
+  else if (onlySelect) cachedDevices = items;
 
-  const sel = el('cmd-device');
-  const prevVal = sel.value;
-  sel.innerHTML = `<option value="ALL">جميع الأجهزة المخوّلة (ALL)</option>` +
-    items.map(d => `<option value="${esc(d.device_id)}">${esc(d.device_tag || d.device_model || d.device_id)} (${esc(d.device_id)})</option>`).join('');
-  if (prevVal) sel.value = prevVal;
-
+  populateCommandBranches();
+  filterCommandDevices();
+  renderForwardReceiverCheckboxes(items);
   if (onlySelect) return;
 
   const statusLabels = {
     approved: ['مخوّل', 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'],
     pending: ['بانتظار الموافقة', 'bg-amber-500/20 text-amber-300 border border-amber-500/30'],
-    rejected: ['مرفوض / موقوف', 'bg-rose-500/20 text-rose-300 border border-rose-500/30']
+    rejected: ['مرفوض / ملغي', 'bg-rose-500/20 text-rose-300 border border-rose-500/30']
+  };
+  const roleLabels = {
+    sender: ['جلب وإرسال الرسائل', 'bg-cyan-500/15 text-cyan-300'],
+    receiver: ['استقبال الرسائل', 'bg-purple-500/15 text-purple-300'],
+    both: ['إرسال واستقبال', 'bg-emerald-500/15 text-emerald-300']
   };
 
   el('devices-tbody').innerHTML = items.map(d => {
     const [stTxt, stCls] = statusLabels[d.status] || statusLabels.pending;
+    const [rTxt, rCls] = roleLabels[d.device_role] || roleLabels.sender;
+    const isSender = d.device_role === 'sender' || d.device_role === 'both';
+    const isReceiver = d.device_role === 'receiver' || d.device_role === 'both';
     return `
       <tr>
-        <td class="font-mono text-xs text-slate-200">${esc(d.device_id)}</td>
         <td>
-          <div class="font-bold text-slate-100">${esc(d.device_tag || '—')}</div>
-          <div class="text-xs text-slate-400">${esc(d.device_model || '')} ${d.android_version ? '· Android ' + esc(d.android_version) : ''}</div>
+          <div class="font-extrabold text-slate-100">${esc(d.device_name || d.device_tag || 'بدون تسمية')}</div>
+          <div class="font-mono text-[11px] text-slate-400">${esc(d.device_id)} ${d.device_model ? '· ' + esc(d.device_model) : ''}</div>
         </td>
         <td>
-          <span class="badge ${d.online ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-800 text-slate-400'}">
-            ${d.online ? 'متصل الآن' : 'غير متصل'}
-          </span>
+          <div class="text-xs font-bold text-slate-200">${esc(d.branch_name || 'غير معيّن لفرع')}</div>
+          <span class="badge mt-1 ${rCls}">${rTxt}</span>
         </td>
-        <td><span class="badge ${stCls}">${stTxt}</span></td>
+        <td class="text-xs">
+          <div class="text-slate-200 font-medium">${esc(d.username || '—')}</div>
+          <div class="text-slate-400 tabular-nums">${esc(d.phone || '—')}</div>
+        </td>
+        <td>
+          <div class="flex flex-col gap-1 items-start">
+            <span class="badge ${d.online ? 'bg-cyan-500/20 text-cyan-300' : 'bg-slate-800 text-slate-400'}">${d.online ? 'متصل الآن' : 'غير متصل'}</span>
+            <span class="badge ${stCls}">${stTxt}</span>
+            ${!d.is_active ? `<span class="badge bg-rose-500/20 text-rose-300">الجهاز موقوف</span>` : ''}
+          </div>
+        </td>
+        <td class="text-xs space-y-1">
+          ${isSender ? `<div>الإرسال: <b class="${d.can_send_deposits ? 'text-emerald-300' : 'text-rose-400'}">${d.can_send_deposits ? 'يجلب ويرسل' : 'موقوف'}</b></div>` : ''}
+          ${isReceiver ? `<div>الاستقبال: <b class="text-purple-300">${d.receive_scope === 'SPECIFIC' ? `أجهزة محددة (${(d.allowed_sources||[]).length})` : (d.receive_scope === 'ALL_BRANCHES' ? 'من كل الفروع' : 'من أجهزة الفرع')}</b></div>` : ''}
+        </td>
         <td class="text-xs text-slate-400 tabular-nums">${esc(d.last_seen_at || '—')}</td>
-        <td class="text-xs text-slate-400 tabular-nums">${esc(d.requested_at || '—')}</td>
         <td>
           <div class="flex gap-1.5 flex-wrap">
-            ${d.status !== 'approved' ? `<button onclick="setDeviceStatus('${escAttr(d.device_id)}','approved')" class="chip border-emerald-500/40 text-emerald-300 text-xs">منح التخويل</button>` : ''}
-            ${d.status === 'approved' ? `<button onclick="setDeviceStatus('${escAttr(d.device_id)}','rejected')" class="chip border-amber-500/40 text-amber-300 text-xs">إلغاء التخويل</button>` : ''}
-            <button onclick="deleteDevice('${escAttr(d.device_id)}','${escAttr(d.status)}')" class="chip border-rose-500/40 text-rose-300 text-xs">حذف</button>
+            ${PERMS.can_control_devices ? `<button onclick="openDevModal('${escAttr(d.device_id)}')" class="chip border-cyan-500/40 text-cyan-300 text-xs">تسمية / تحكم</button>` : ''}
+            ${PERMS.can_control_devices && isSender ? `<button onclick="quickToggleSend('${escAttr(d.device_id)}', ${!d.can_send_deposits})" class="chip text-xs">${d.can_send_deposits ? 'إيقاف الإرسال' : 'السماح بالإرسال'}</button>` : ''}
+            ${PERMS.can_authorize_devices && d.status !== 'approved' ? `<button onclick="setDeviceStatus('${escAttr(d.device_id)}','approved')" class="chip border-emerald-500/40 text-emerald-300 text-xs">تخويل</button>` : ''}
+            ${PERMS.can_authorize_devices && d.status === 'approved' ? `<button onclick="setDeviceStatus('${escAttr(d.device_id)}','rejected')" class="chip border-amber-500/40 text-amber-300 text-xs">إلغاء التخويل</button>` : ''}
+            ${PERMS.can_authorize_devices ? `<button onclick="deleteDevice('${escAttr(d.device_id)}','${escAttr(d.status)}')" class="chip border-rose-500/40 text-rose-300 text-xs">حذف</button>` : ''}
           </div>
         </td>
       </tr>`;
-  }).join('') || `<tr><td colspan="7" class="text-center py-10 text-slate-500">لا توجد أجهزة مسجّلة بعد</td></tr>`;
+  }).join('') || `<tr><td colspan="7" class="text-center py-10 text-slate-500">لا توجد أجهزة مطابقة</td></tr>`;
+}
+
+async function quickToggleSend(deviceId, allow){
+  const res = await api(`/api/admin/devices/${encodeURIComponent(deviceId)}`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ can_send_deposits: allow })
+  });
+  if (res && res.ok) { showToast('تم التحديث', allow ? 'تم السماح باستقبال الرسائل من الجهاز' : 'تم إيقاف استقبال الرسائل من الجهاز'); loadDevices(); }
+}
+
+async function openDevModal(deviceId){
+  let d = cachedDevices.find(x => x.device_id === deviceId);
+  if (!d) {
+    const res = await api('/api/admin/devices');
+    cachedDevices = (res && res.items) || [];
+    d = cachedDevices.find(x => x.device_id === deviceId);
+  }
+  if (!d) return;
+  await loadBranches(true);
+  el('dm-id').value = d.device_id;
+  el('dm-name').value = d.device_name || d.device_tag || '';
+  el('dm-branch').value = d.branch_id || '';
+  el('dm-role').value = d.device_role || 'sender';
+  el('dm-active').value = d.is_active ? '1' : '0';
+  el('dm-username').value = d.username || '';
+  el('dm-phone').value = d.phone || '';
+  el('dm-can-send').checked = !!d.can_send_deposits;
+  el('dm-receive-scope').value = d.receive_scope || 'ALL';
+  el('dm-new-pass').value = '';
+  el('dm-password-box').classList.toggle('hidden', !(ROLE === 'app_manager' || ROLE === 'admin'));
+
+  const senders = cachedDevices.filter(x => x.device_id !== d.device_id && (x.device_role === 'sender' || x.device_role === 'both') && (!d.branch_id || !x.branch_id || x.branch_id === d.branch_id || ROLE === 'app_manager'));
+  const allowed = new Set(d.allowed_sources || []);
+  el('dm-allowed-sources').innerHTML = senders.map(s => `
+    <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs text-slate-200">
+      <input type="checkbox" class="dm-src-chk" value="${esc(s.device_id)}" ${allowed.has(s.device_id) ? 'checked' : ''}>
+      <span>${esc(s.device_name || s.device_id)} (${esc(s.branch_name || 'بدون فرع')})</span>
+    </label>
+  `).join('') || '<span class="text-xs text-slate-500">لا توجد أجهزة مرسلة أخرى</span>';
+
+  toggleDevModalRole();
+  toggleDevModalScope();
+  el('dev-modal').classList.replace('hidden', 'flex');
+}
+function closeDevModal(){ el('dev-modal').classList.replace('flex', 'hidden'); }
+function toggleDevModalRole(){
+  const r = el('dm-role').value;
+  el('dm-sender-box').classList.toggle('hidden', r === 'receiver');
+  el('dm-receiver-box').classList.toggle('hidden', r === 'sender');
+}
+function toggleDevModalScope(){
+  el('dm-allowed-sources').classList.toggle('hidden', el('dm-receive-scope').value !== 'SPECIFIC');
+}
+async function saveDeviceModal(e){
+  e.preventDefault();
+  const id = el('dm-id').value;
+  const allowed_sources = Array.from(document.querySelectorAll('.dm-src-chk:checked')).map(c => c.value);
+  const res = await api(`/api/admin/devices/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      device_name: el('dm-name').value.trim(),
+      branch_id: el('dm-branch').value ? Number(el('dm-branch').value) : null,
+      device_role: el('dm-role').value,
+      is_active: el('dm-active').value === '1',
+      username: el('dm-username').value.trim(),
+      phone: el('dm-phone').value.trim(),
+      can_send_deposits: el('dm-can-send').checked,
+      receive_scope: el('dm-receive-scope').value,
+      allowed_sources
+    })
+  });
+  if (res && res.ok) { closeDevModal(); showToast('تم الحفظ', 'تم تحديث إعدادات الجهاز'); loadDevices(); }
+}
+async function resetDevicePassword(){
+  const id = el('dm-id').value;
+  const password = el('dm-new-pass').value.trim();
+  if (password.length < 3) { showToast('تنبيه', 'كلمة المرور قصيرة جداً', 'amber'); return; }
+  const res = await api(`/api/admin/devices/${encodeURIComponent(id)}/password`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password })
+  });
+  if (res && res.ok) { el('dm-new-pass').value = ''; showToast('تم التغيير', 'تم تحديث كلمة مرور الجهاز'); }
 }
 
 async function setDeviceStatus(deviceId, status){
   const res = await api(`/api/admin/devices/${encodeURIComponent(deviceId)}/status`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status })
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status })
   });
-  if (res && res.ok) {
-    showToast('تم التحديث', `تم تغيير حالة الجهاز ${deviceId} إلى ${status === 'approved' ? 'مخوّل' : 'ملغي التخويل'}`);
-    loadDevices();
-    loadStats();
-  }
+  if (res && res.ok) { showToast('تم التحديث', `تم تغيير حالة الجهاز ${deviceId}`); loadDevices(); loadStats(); }
 }
 
 async function deleteDevice(deviceId, currentStatus){
   const isApproved = currentStatus === 'approved';
-  const msg = isApproved
-    ? `الجهاز ${deviceId} مخوّل حالياً.\nسيتم أولاً إلغاء التخويل ثم حذفه نهائياً. هل تريد المتابعة؟`
-    : `حذف الجهاز ${deviceId} من القائمة؟`;
+  const msg = isApproved ? `الجهاز ${deviceId} مخوّل حالياً.\nسيتم أولاً إلغاء التخويل ثم حذفه نهائياً. متابعة؟` : `حذف الجهاز ${deviceId}؟`;
   if (!confirm(msg)) return;
   if (isApproved) {
     await api(`/api/admin/devices/${encodeURIComponent(deviceId)}/status`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: 'rejected' })
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: 'rejected' })
     });
   }
   const res = await api(`/api/admin/devices/${encodeURIComponent(deviceId)}`, { method: 'DELETE' });
-  if (res && res.ok) {
-    showToast('تم الإلغاء والحذف', `تم إلغاء تخويل الجهاز ${deviceId} وحذفه بنجاح`);
-    loadDevices();
-    loadStats();
+  if (res && res.ok) { showToast('تم الإلغاء والحذف', `تم إلغاء تخويل الجهاز ${deviceId} وحذفه`); loadDevices(); loadStats(); }
+}
+
+/* ---------- Fetch Commands ---------- */
+function getEligibleSenderDevices(){
+  return cachedDevices.filter(d =>
+    (d.device_role === 'sender' || d.device_role === 'both') &&
+    d.status === 'approved' &&
+    !!d.is_active &&
+    d.can_send_deposits !== 0 &&
+    d.can_send_deposits !== false
+  );
+}
+function populateCommandBranches(){
+  const sel = el('cmd-branch');
+  if (!sel) return;
+  const prev = sel.value;
+  const senders = getEligibleSenderDevices();
+  const branchIdsWithSenders = new Set(senders.map(d => String(d.branch_id || '')).filter(Boolean));
+  const eligibleBranches = cachedBranches.filter(b => branchIdsWithSenders.has(String(b.id)));
+  sel.innerHTML = `<option value="">جميع الفروع (أجهزة الإرسال)</option>` +
+    eligibleBranches.map(b => `<option value="${b.id}">${esc(b.name)}${b.is_active ? '' : ' (موقوف)'}</option>`).join('');
+  if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+    sel.value = prev;
+  } else {
+    sel.value = '';
+  }
+  filterCommandDevices();
+}
+function filterCommandDevices(){
+  const bid = el('cmd-branch').value;
+  const sel = el('cmd-device');
+  const prev = sel.value;
+  const filtered = getEligibleSenderDevices().filter(d => !bid || String(d.branch_id || '') === bid);
+  if (!filtered.length) {
+    sel.innerHTML = `<option value="ALL">لا توجد أجهزة إرسال مخوّلة${bid ? ' في هذا الفرع' : ''}</option>`;
+    return;
+  }
+  sel.innerHTML = `<option value="ALL">جميع أجهزة الإرسال (${bid ? 'هذا الفرع' : 'الكل'})</option>` +
+    filtered.map(d => `<option value="${esc(d.device_id)}">${esc(d.device_name || d.device_tag || d.device_id)} (${esc(d.branch_name || '—')})</option>`).join('');
+  if (prev && Array.from(sel.options).some(o => o.value === prev)) {
+    sel.value = prev;
+  } else {
+    sel.value = 'ALL';
   }
 }
-
-/* ---------- Admin Fetch Commands & Separate Results Table ---------- */
-function toLocalInputStr(d){
-  const pad = n => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function renderForwardReceiverCheckboxes(items){
+  const receivers = (items || cachedDevices).filter(d => d.device_role === 'receiver' || d.device_role === 'both');
+  el('cmd-forward-targets-box').innerHTML = receivers.map(r => `
+    <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs text-slate-200">
+      <input type="checkbox" class="cmd-fwd-chk" value="${esc(r.device_id)}">
+      <span>${esc(r.device_name || r.device_id)} (${esc(r.branch_name || '—')})</span>
+    </label>
+  `).join('') || '<span class="text-xs text-slate-500">لا توجد أجهزة مستقبلة مسجلة</span>';
 }
-
+function toggleCmdForwardTargets(){
+  el('cmd-forward-targets-box').classList.toggle('hidden', el('cmd-forward-scope').value !== 'SPECIFIC');
+}
+function toLocalInputStr(d){ const pad = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 function setCmdRange(mode){
-  const now = new Date();
-  let start = new Date(now);
-  if (mode === 'today') { start.setHours(0, 0, 0, 0); }
-  else if (mode === '24h') { start = new Date(now.getTime() - 86400000); }
-  else if (mode === '7d') { start = new Date(now.getTime() - 7 * 86400000); start.setHours(0, 0, 0, 0); }
-  else if (mode === 'month') { start.setDate(1); start.setHours(0, 0, 0, 0); }
-  el('cmd-from').value = toLocalInputStr(start);
-  el('cmd-to').value = toLocalInputStr(now);
+  const now = new Date(); let start = new Date(now);
+  if (mode === 'today') start.setHours(0,0,0,0);
+  else if (mode === '24h') start = new Date(now.getTime() - 86400000);
+  else if (mode === '7d') { start = new Date(now.getTime() - 7*86400000); start.setHours(0,0,0,0); }
+  else if (mode === 'month') { start.setDate(1); start.setHours(0,0,0,0); }
+  el('cmd-from').value = toLocalInputStr(start); el('cmd-to').value = toLocalInputStr(now);
+  updateCmdQueuePreview();
+}
+function updateCmdQueuePreview(){
+  const box = el('cmd-queue-preview');
+  if (!box) return;
+  const fv = el('cmd-from')?.value, tv = el('cmd-to')?.value;
+  if (!fv || !tv) { box.classList.add('hidden'); return; }
+  const d1 = new Date(fv), d2 = new Date(tv);
+  if (isNaN(d1.getTime()) || isNaN(d2.getTime()) || d2 < d1) { box.classList.add('hidden'); return; }
+  const sDay = new Date(d1.getFullYear(), d1.getMonth(), d1.getDate());
+  const eDay = new Date(d2.getFullYear(), d2.getMonth(), d2.getDate());
+  const days = Math.round((eDay - sDay) / 86400000) + 1;
+  box.classList.remove('hidden');
+  if (days <= 1) {
+    box.className = 'rounded-xl border border-slate-700 bg-slate-900/70 px-4 py-3 text-xs text-slate-300 flex items-center gap-2.5';
+    box.innerHTML = `<svg class="w-4 h-4 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>نطاق يوم واحد: سيتم إرسال أمر جلب مباشر لهذا اليوم فقط.</span>`;
+  } else {
+    box.className = 'rounded-xl border border-cyan-500/35 bg-cyan-950/25 px-4 py-3 text-xs text-cyan-200 flex items-center gap-2.5';
+    box.innerHTML = `<svg class="w-4 h-4 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg><span><b>طابور جلب ذكي (${days} أيام):</b> سيتم تقسيم الفترة إلى <b>${days}</b> أوامر يومية متسلسلة، بحيث لا يبدأ اليوم التالي إلا بعد انتهاء معالجة وجلب اليوم السابق لتخفيف الضغط على الهاتف والسيرفر، مع احتساب الوقت التقديري المتبقي تلقائياً.</span>`;
+  }
 }
 setCmdRange('today');
-
 function toggleAllCmdWallets(){
   const allOn = el('cmd-all-wallets').checked;
-  document.querySelectorAll('.cmd-w-chk').forEach(cb => {
-    cb.disabled = allOn;
-    if (allOn) cb.checked = false;
-  });
+  document.querySelectorAll('.cmd-w-chk').forEach(cb => { cb.disabled = allOn; if (allOn) cb.checked = false; });
 }
 
 async function submitFetchCommand(e){
   e.preventDefault();
-  const fromVal = el('cmd-from').value;
-  const toVal = el('cmd-to').value;
-  const fromMs = new Date(fromVal).getTime();
-  const toMs = new Date(toVal).getTime();
-  if (!fromMs || !toMs || fromMs > toMs) {
-    showToast('خطأ في التاريخ', 'تأكد من أن تاريخ البداية قبل تاريخ النهاية', 'rose');
-    return;
-  }
+  const fromMs = new Date(el('cmd-from').value).getTime(), toMs = new Date(el('cmd-to').value).getTime();
+  if (!fromMs || !toMs || fromMs > toMs) { showToast('خطأ في التاريخ', 'تأكد من الفترة الزمنية', 'rose'); return; }
   let wallets = ['ALL'];
   if (!el('cmd-all-wallets').checked) {
     wallets = Array.from(document.querySelectorAll('.cmd-w-chk:checked')).map(c => c.value);
-    if (!wallets.length) {
-      showToast('تنبيه', 'اختر محفظة واحدة على الأقل أو فعّل جميع المحافظ', 'amber');
-      return;
-    }
+    if (!wallets.length) { showToast('تنبيه', 'اختر محفظة واحدة على الأقل', 'amber'); return; }
   }
+  const fwdScope = el('cmd-forward-scope').value;
+  const fwdTargets = fwdScope === 'SPECIFIC' ? Array.from(document.querySelectorAll('.cmd-fwd-chk:checked')).map(c => c.value) : [];
   const res = await api('/api/admin/commands', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       device_id: el('cmd-device').value || 'ALL',
-      from_timestamp: fromMs,
-      to_timestamp: toMs,
-      wallets
+      branch_id: el('cmd-branch').value ? Number(el('cmd-branch').value) : null,
+      from_timestamp: fromMs, to_timestamp: toMs, wallets,
+      forward_scope: fwdScope, forward_targets: fwdTargets,
+      tz_offset_minutes: new Date().getTimezoneOffset()
     })
   });
   if (res && res.ok) {
-    const wsTxt = res.pushed_ws > 0 ? `تم إرساله فوراً عبر WebSocket (${res.pushed_ws})` : 'في الانتظار للتنفيذ عند اتصال التطبيق';
-    showToast('تم إرسال أمر الجلب', `${res.command.request_id} · ${wsTxt}`);
-    loadCommands();
-    loadStats();
+    if (res.queued && res.queue) {
+      showToast('تم تفعيل طابور الجلب', `عدد الأيام: ${res.queue.total_days} · بدأ باليوم الأول (${res.command.request_id})`);
+      loadQueues();
+    } else {
+      showToast('تم الإرسال', `رقم الأمر: ${res.command.request_id}`);
+    }
+    loadCommands(); loadStats();
   }
+}
+
+async function loadQueues(){
+  const box = el('fetch-queues-list');
+  if (!box) return;
+  const res = await api('/api/admin/queues');
+  if (!res) return;
+  const items = res.items || [];
+  if (!items.length) {
+    box.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">لا توجد طوابير جلب متعددة الأيام بعد</p>`;
+    return;
+  }
+  box.innerHTML = items.map(q => {
+    const running = q.status === 'running';
+    const done = q.status === 'completed';
+    const badgeCls = running ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-500/40' : (done ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40' : 'bg-slate-700 text-slate-300');
+    const badgeLbl = running ? 'قيد المعالجة المتسلسلة' : (done ? 'مكتمل بالكامل' : 'متوقف');
+    const slicesHtml = (q.slices || []).map(s => {
+      let sCls = 'border-slate-700 bg-slate-900 text-slate-400';
+      let sSub = 'في الانتظار';
+      if (s.status === 'completed') {
+        sCls = 'border-emerald-500/40 bg-emerald-950/30 text-emerald-300';
+        sSub = `جديد: ${s.inserted || 0}${s.duration_sec ? ' · ' + s.duration_sec + 'ث' : ''}`;
+      } else if (s.status === 'running') {
+        sCls = 'border-cyan-400/60 bg-cyan-950/40 text-cyan-200 ring-1 ring-cyan-400/30';
+        sSub = 'جاري الجلب الآن';
+      }
+      return `<div class="px-2.5 py-1.5 rounded-lg border text-[11px] ${sCls}">
+        <div class="font-bold tabular-nums">${esc(s.date)}</div>
+        <div class="text-[10px] opacity-85">${esc(sSub)}</div>
+      </div>`;
+    }).join('');
+
+    return `
+      <div class="rounded-2xl border ${running ? 'border-cyan-500/40 bg-slate-900/80' : 'border-slate-800 bg-slate-900/50'} p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="font-mono text-xs text-slate-200 font-bold">${esc(q.queue_id)}</span>
+            <span class="badge ${badgeCls}">${badgeLbl}</span>
+            <span class="text-xs text-slate-400">المصدر: <b class="text-slate-200">${esc(q.device_id || 'ALL')}</b></span>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            ${q.completed_days > 0 ? `<button onclick="openQueueDeposits('${escAttr(q.queue_id)}')" class="chip border-cyan-500/40 text-cyan-300 text-xs">عرض كل نتائج الطابور</button>` : ''}
+            ${running ? `<button onclick="cancelQueue('${escAttr(q.queue_id)}')" class="chip border-amber-500/40 text-amber-300 text-xs">إيقاف الطابور</button>` : ''}
+            <button onclick="deleteQueue('${escAttr(q.queue_id)}')" class="chip border-rose-500/40 text-rose-300 text-xs">حذف</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400 text-[11px]">إجمالي الأيام</div>
+            <div class="text-base font-extrabold text-slate-100 tabular-nums">${q.total_days} أيام</div>
+          </div>
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400 text-[11px]">المنجز / المتبقي</div>
+            <div class="text-base font-extrabold text-emerald-300 tabular-nums">${q.completed_days} / ${q.remaining_days} متبقي</div>
+          </div>
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400 text-[11px]">النتائج المجمعة</div>
+            <div class="text-base font-extrabold text-cyan-300 tabular-nums">جديد ${q.inserted_total || 0} · مكرر ${q.duplicate_total || 0}</div>
+          </div>
+          <div class="bg-slate-950/60 border border-slate-800 rounded-xl p-2.5">
+            <div class="text-slate-400 text-[11px]">الوقت التقديري المتبقي</div>
+            <div class="text-xs font-bold text-amber-300 mt-1">${esc(q.eta_text)}</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs gap-2">
+            <span class="${running ? 'text-cyan-200' : 'text-slate-300'} font-medium">${esc(q.smart_message)}</span>
+            <span class="font-extrabold acc-text tabular-nums shrink-0">${q.progress_pct}%</span>
+          </div>
+          <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+            <div class="h-full transition-all duration-500 ${done ? 'bg-emerald-500' : 'bg-gradient-to-l from-emerald-400 to-cyan-400'}" style="width:${q.progress_pct}%"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap gap-2 pt-1">${slicesHtml}</div>
+      </div>`;
+  }).join('');
+}
+
+async function openQueueDeposits(queueId){
+  const res = await api(`/api/admin/queues/${encodeURIComponent(queueId)}/deposits`);
+  if (res) renderFetchedTable({ request_id: `طابور ${queueId}`, device_id: (res.queue || {}).device_id || 'ALL' }, res.items || [], true);
+}
+async function cancelQueue(queueId){
+  await api(`/api/admin/queues/${encodeURIComponent(queueId)}/cancel`, { method: 'POST' });
+  loadQueues(); loadCommands(); loadStats();
+}
+async function deleteQueue(queueId){
+  await api(`/api/admin/queues/${encodeURIComponent(queueId)}`, { method: 'DELETE' });
+  loadQueues(); loadCommands(); loadStats();
 }
 
 async function loadCommands(){
@@ -1063,123 +1863,206 @@ async function loadCommands(){
     completed: ['مكتمل', 'bg-emerald-500/20 text-emerald-300', false],
     cancelled: ['ملغي', 'bg-slate-700 text-slate-400', false]
   };
+  const fwdLabels = { NONE: 'السيرفر فقط', ALL_RECEIVERS: 'كل المستقبِلين', SPECIFIC: 'أجهزة محددة' };
   el('commands-tbody').innerHTML = items.map(c => {
     const [lbl, cls, active] = statusMap[c.status] || statusMap.pending;
-    const walletsTxt = (c.wallets || []).join('، ');
     return `
       <tr>
-        <td class="font-mono text-xs text-slate-200">${esc(c.request_id)}</td>
+        <td class="font-mono text-xs text-slate-200">
+          <div>${esc(c.request_id)}</div>
+          ${c.queue_id ? `<div class="text-[10px] text-cyan-300 mt-0.5">طابور: اليوم ${c.queue_day_index}/${c.queue_total_days} (${esc(c.queue_date || '')})</div>` : ''}
+        </td>
         <td class="text-xs text-slate-300">${esc(c.device_id || 'ALL')}</td>
-        <td class="text-xs text-slate-400 tabular-nums">
-          <div>من: ${esc(fmtTs(c.from_timestamp))}</div>
-          <div>إلى: ${esc(fmtTs(c.to_timestamp))}</div>
-        </td>
-        <td class="text-xs text-slate-300">${esc(walletsTxt)}</td>
-        <td>
-          <div class="space-y-1.5 min-w-[130px]">
-            <span class="badge ${cls}">${lbl}</span>
-            ${active ? `<div class="progress-bar-indeterminate w-full"></div>` : ''}
-          </div>
-        </td>
-        <td class="text-xs text-slate-300 tabular-nums">
-          ${c.status === 'completed'
-            ? `مستلم: ${c.result_count} · جديد: <b class="text-emerald-300">${c.inserted_count}</b> · مكرر: ${c.duplicate_count}`
-            : '—'}
-        </td>
-        <td>
-          <div class="flex gap-1.5 flex-wrap">
-            ${c.status === 'completed' ? `<button onclick="openCommandDeposits('${escAttr(c.request_id)}')" class="chip border-cyan-500/40 text-cyan-300 text-xs">عرض الجدول</button>` : ''}
-            ${(c.status === 'pending' || c.status === 'sent') ? `<button onclick="cancelCommand('${escAttr(c.request_id)}')" class="chip border-amber-500/40 text-amber-300 text-xs">إلغاء</button>` : ''}
-            <button onclick="deleteCommand('${escAttr(c.request_id)}')" class="chip border-rose-500/40 text-rose-300 text-xs">حذف</button>
-          </div>
-        </td>
+        <td class="text-xs text-slate-400 tabular-nums"><div>${esc(fmtTs(c.from_timestamp))}</div><div>${esc(fmtTs(c.to_timestamp))}</div></td>
+        <td class="text-xs text-slate-300">${esc((c.wallets || []).join('، '))}</td>
+        <td class="text-xs text-purple-300">${fwdLabels[c.forward_scope] || 'السيرفر فقط'}</td>
+        <td><div class="space-y-1.5 min-w-[120px]"><span class="badge ${cls}">${lbl}</span>${active ? `<div class="progress-bar-indeterminate w-full"></div>` : ''}</div></td>
+        <td class="text-xs text-slate-300 tabular-nums">${c.status === 'completed' ? `جديد: ${c.inserted_count} · مكرر: ${c.duplicate_count}` : '—'}</td>
+        <td><div class="flex gap-1.5 flex-wrap">
+          ${c.status === 'completed' ? `<button onclick="openCommandDeposits('${escAttr(c.request_id)}')" class="chip border-cyan-500/40 text-cyan-300 text-xs">عرض الجدول</button>` : ''}
+          ${(c.status === 'pending' || c.status === 'sent') ? `<button onclick="cancelCommand('${escAttr(c.request_id)}')" class="chip border-amber-500/40 text-amber-300 text-xs">إلغاء</button>` : ''}
+          <button onclick="deleteCommand('${escAttr(c.request_id)}')" class="chip border-rose-500/40 text-rose-300 text-xs">حذف</button>
+        </div></td>
       </tr>`;
-  }).join('') || `<tr><td colspan="7" class="text-center py-10 text-slate-500">لا توجد أوامر مرسلة بعد</td></tr>`;
+  }).join('') || `<tr><td colspan="8" class="text-center py-10 text-slate-500">لا توجد أوامر مرسلة بعد</td></tr>`;
 
-  // Auto-show most recent completed command table if none currently selected
   if (!currentFetchedReqId) {
-    const firstCompleted = items.find(c => c.status === 'completed');
-    if (firstCompleted) openCommandDeposits(firstCompleted.request_id, false);
+    const firstC = items.find(c => c.status === 'completed');
+    if (firstC) openCommandDeposits(firstC.request_id, false);
   }
 }
 
 async function openCommandDeposits(reqId, scrollToCard = true){
   const res = await api(`/api/admin/commands/${encodeURIComponent(reqId)}/deposits`);
-  if (!res) return;
-  renderFetchedTable(res.command, res.items || [], scrollToCard);
+  if (res) renderFetchedTable(res.command, res.items || [], scrollToCard);
 }
-
 function renderFetchedTable(cmd, items, scrollToCard = true){
   currentFetchedReqId = cmd.request_id;
   currentFetchedItems = items || [];
   const totalSum = currentFetchedItems.reduce((acc, it) => acc + Number(it.amount || 0), 0);
-
-  el('fetched-meta').textContent = `الأمر: ${cmd.request_id} · الجهاز: ${cmd.device_id || 'ALL'} · المحافظ: ${(cmd.wallets || []).join('، ')}`;
-  el('fetched-count').textContent = fmt(currentFetchedItems.length);
-  el('fetched-sum').textContent = fmt(totalSum) + ' YER';
-
+  el('fetched-meta').textContent = `الأمر: ${cmd.request_id} · الجهاز: ${cmd.device_id || 'ALL'}`;
+  if (PERMS.can_view_counts) el('fetched-count').textContent = fmt(currentFetchedItems.length);
+  if (PERMS.can_view_totals) el('fetched-sum').textContent = fmt(totalSum) + ' YER';
   el('fetched-tbody').innerHTML = currentFetchedItems.map((r, idx) => {
-    const c = r.wallet_color || '#64748b';
-    const isNew = r.fetch_status === 'inserted';
-    return `
-      <tr class="cursor-pointer" onclick='showDetailModalObj(${JSON.stringify(r).replace(/'/g, "&#39;")})'>
-        <td class="text-slate-500 tabular-nums">${idx + 1}</td>
-        <td><span class="badge" style="background:${c}22;color:${c}">${esc(r.wallet_display_name || r.wallet_name || '—')}</span></td>
-        <td class="font-bold text-emerald-300 tabular-nums">${fmt(r.amount)} <span class="text-xs text-slate-500">${esc(r.currency || '')}</span></td>
-        <td>${esc(r.payer_name || '—')}</td>
-        <td class="tabular-nums text-slate-300">${esc(r.reference_number || '—')}</td>
-        <td class="text-slate-300 tabular-nums">${r.balance_after != null ? fmt(r.balance_after) : '—'}</td>
-        <td class="text-slate-400 text-xs tabular-nums">${esc(r.transaction_time || r.created_at || '—')}</td>
-        <td>
-          <span class="badge ${isNew ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700/80 text-slate-300'}">
-            ${isNew ? 'جديد (تمت إضافته)' : 'موجود مسبقاً'}
-          </span>
-        </td>
-      </tr>`;
-  }).join('') || `<tr><td colspan="8" class="text-center py-10 text-slate-500">لم تُرجع أي إيداعات مطابقة لهذا الأمر</td></tr>`;
-
-  const card = el('fetched-results-card');
-  card.classList.remove('hidden');
+    const c = r.wallet_color || '#64748b'; const isNew = r.fetch_status === 'inserted';
+    return `<tr class="cursor-pointer" onclick='showDetailModalObj(${JSON.stringify(r).replace(/'/g, "&#39;")})'>
+      <td class="text-slate-500 tabular-nums">${idx + 1}</td>
+      <td><span class="badge" style="background:${c}22;color:${c}">${esc(r.wallet_display_name || r.wallet_name || '—')}</span></td>
+      <td class="font-bold text-emerald-300 tabular-nums">${fmt(r.amount)}</td>
+      <td>${esc(r.payer_name || '—')}</td>
+      <td class="tabular-nums text-slate-300">${esc(r.reference_number || '—')}</td>
+      <td class="text-slate-300 tabular-nums">${r.balance_after != null ? fmt(r.balance_after) : '—'}</td>
+      <td class="text-slate-400 text-xs tabular-nums">${esc(r.transaction_time || r.created_at || '—')}</td>
+      <td><span class="badge ${isNew ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-700/80 text-slate-300'}">${isNew ? 'جديد' : 'موجود مسبقاً'}</span></td>
+    </tr>`;
+  }).join('') || `<tr><td colspan="8" class="text-center py-10 text-slate-500">لا توجد نتائج</td></tr>`;
+  const card = el('fetched-results-card'); card.classList.remove('hidden');
   if (scrollToCard) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 }
-
 function exportFetchedCSV(){
   if (!currentFetchedItems.length) return;
-  const lines = [['#', 'المحفظة', 'المبلغ', 'العملة', 'من', 'المرجع', 'الرصيد بعد', 'وقت العملية', 'حالة التخزين'].join(',')];
-  currentFetchedItems.forEach((r, idx) => {
-    lines.push([
-      idx + 1,
-      `"${(r.wallet_display_name || r.wallet_name || '').replace(/"/g, '""')}"`,
-      r.amount ?? 0,
-      `"${r.currency || ''}"`,
-      `"${(r.payer_name || '').replace(/"/g, '""')}"`,
-      `"${(r.reference_number || '').replace(/"/g, '""')}"`,
-      r.balance_after ?? '',
-      `"${(r.transaction_time || r.created_at || '').replace(/"/g, '""')}"`,
-      `"${r.fetch_status === 'inserted' ? 'جديد' : 'موجود مسبقاً'}"`
-    ].join(','));
-  });
+  const lines = [['#', 'المحفظة', 'المبلغ', 'من', 'المرجع', 'وقت العملية', 'حالة التخزين'].join(',')];
+  currentFetchedItems.forEach((r, idx) => lines.push([idx+1, `"${r.wallet_display_name||r.wallet_name||''}"`, r.amount??'', `"${r.payer_name||''}"`, `"${r.reference_number||''}"`, `"${r.transaction_time||''}"`, `"${r.fetch_status}"`].join(',')));
   const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `fetched_${currentFetchedReqId || 'command'}.csv`;
-  a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `fetched_${currentFetchedReqId||'cmd'}.csv`; a.click();
 }
+async function cancelCommand(reqId){ await api(`/api/admin/commands/${encodeURIComponent(reqId)}/cancel`, { method: 'POST' }); loadQueues(); loadCommands(); loadStats(); }
+async function deleteCommand(reqId){ await api(`/api/admin/commands/${encodeURIComponent(reqId)}`, { method: 'DELETE' }); if(currentFetchedReqId===reqId){currentFetchedReqId='';el('fetched-results-card').classList.add('hidden');} loadQueues(); loadCommands(); loadStats(); }
 
-async function cancelCommand(reqId){
-  await api(`/api/admin/commands/${encodeURIComponent(reqId)}/cancel`, { method: 'POST' });
-  loadCommands();
-  loadStats();
-}
-
-async function deleteCommand(reqId){
-  await api(`/api/admin/commands/${encodeURIComponent(reqId)}`, { method: 'DELETE' });
-  if (currentFetchedReqId === reqId) {
-    currentFetchedReqId = '';
-    el('fetched-results-card').classList.add('hidden');
+/* ---------- Users & Permissions ---------- */
+async function saveSelfDisplayPrefs(){
+  if (!USER_ID) return;
+  const newPerms = {
+    ...PERMS,
+    can_view_operations: el('self-can-ops').checked,
+    can_view_counts: el('self-can-counts').checked,
+    can_view_totals: el('self-can-totals').checked,
+    can_view_days: el('self-can-days').checked
+  };
+  const res = await api(`/api/admin/users/${USER_ID}`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ permissions: newPerms })
+  });
+  if (res && res.ok) {
+    PERMS = res.user.permissions;
+    applyPermissionsUI();
+    showToast('تم الحفظ', 'تم تحديث تفضيلات العرض الشخصية');
+    loadUsers();
+    loadStats();
   }
-  loadCommands();
-  loadStats();
+}
+
+async function loadUsers(){
+  const res = await api('/api/admin/users');
+  if (!res) return;
+  cachedUsers = res.items || [];
+  const roleLbls = { app_manager: 'مدير التطبيق', branch_manager: 'مسؤول فرع', viewer: 'مستخدم عادي' };
+  el('users-tbody').innerHTML = cachedUsers.map(u => {
+    const permsOn = Object.entries(u.permissions || {}).filter(([, v]) => v).map(([k]) => {
+      const f = PERM_LABELS.find(x => x[0] === k); return f ? f[1] : k;
+    });
+    return `
+      <tr>
+        <td class="font-bold text-slate-100">${esc(u.username)}</td>
+        <td class="text-xs"><div>${esc(u.full_name || '—')}</div><div class="text-slate-400">${esc(u.phone || '')}</div></td>
+        <td><span class="badge bg-cyan-500/15 text-cyan-300">${roleLbls[u.role] || u.role}</span></td>
+        <td class="text-xs text-slate-300">${esc(u.branch_name || 'كل الفروع')}</td>
+        <td><span class="badge ${u.is_active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${u.is_active ? 'نشط' : 'موقوف'}</span></td>
+        <td class="text-[11px] text-slate-400 max-w-xs">${esc(permsOn.slice(0, 4).join(' · '))}${permsOn.length > 4 ? ` (+${permsOn.length - 4})` : ''}</td>
+        <td>
+          <div class="flex gap-1.5 flex-wrap">
+            <button onclick="openUserModal(${u.id})" class="chip text-xs border-cyan-500/40 text-cyan-300">صلاحيات / كلمة مرور</button>
+            ${u.id !== USER_ID ? `<button onclick="deleteUser(${u.id}, '${escAttr(u.username)}')" class="chip text-xs border-rose-500/40 text-rose-300">حذف</button>` : ''}
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+async function createUserForm(e){
+  e.preventDefault();
+  const res = await api('/api/admin/users', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: el('nu-username').value.trim(),
+      full_name: el('nu-fullname').value.trim(),
+      phone: el('nu-phone').value.trim(),
+      password: el('nu-pass').value,
+      role: el('nu-role').value,
+      branch_id: el('nu-branch').value ? Number(el('nu-branch').value) : null,
+      is_active: true
+    })
+  });
+  if (res && res.ok) {
+    el('nu-username').value = ''; el('nu-fullname').value = ''; el('nu-phone').value = ''; el('nu-pass').value = '';
+    showToast('تم الإنشاء', `تمت إضافة المستخدم ${res.user.username}`);
+    loadUsers();
+  }
+}
+
+async function openUserModal(uid){
+  const u = cachedUsers.find(x => x.id === uid);
+  if (!u) return;
+  await loadBranches(true);
+  el('um-id').value = u.id;
+  el('um-username').value = u.username || '';
+  el('um-fullname').value = u.full_name || '';
+  el('um-phone').value = u.phone || '';
+  el('um-role').value = u.role;
+  el('um-branch').value = u.branch_id || '';
+  el('um-active').checked = !!u.is_active;
+  el('um-new-pass').value = '';
+
+  const p = u.permissions || {};
+  el('um-perms-grid').innerHTML = PERM_LABELS.map(([key, label]) => `
+    <label class="flex items-center gap-2 cursor-pointer">
+      <input type="checkbox" class="um-perm-chk" data-key="${key}" ${p[key] ? 'checked' : ''}>
+      <span>${esc(label)}</span>
+    </label>
+  `).join('');
+  el('user-modal').classList.replace('hidden', 'flex');
+}
+function closeUserModal(){ el('user-modal').classList.replace('flex', 'hidden'); }
+
+async function saveUserModal(e){
+  e.preventDefault();
+  const uid = Number(el('um-id').value);
+  const permissions = {};
+  document.querySelectorAll('.um-perm-chk').forEach(c => { permissions[c.dataset.key] = c.checked; });
+  const res = await api(`/api/admin/users/${uid}`, {
+    method: 'PUT', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username: el('um-username').value.trim(),
+      full_name: el('um-fullname').value.trim(),
+      phone: el('um-phone').value.trim(),
+      role: el('um-role').value,
+      branch_id: el('um-branch').value ? Number(el('um-branch').value) : null,
+      is_active: el('um-active').checked,
+      permissions
+    })
+  });
+  if (res && res.ok) {
+    if (uid === USER_ID) { PERMS = res.user.permissions; applyPermissionsUI(); }
+    closeUserModal();
+    showToast('تم التحديث', 'تم حفظ بيانات وصلاحيات المستخدم');
+    loadUsers();
+  }
+}
+
+async function resetUserPassword(){
+  const uid = Number(el('um-id').value);
+  const password = el('um-new-pass').value.trim();
+  if (password.length < 3) { showToast('تنبيه', 'كلمة المرور قصيرة جداً', 'amber'); return; }
+  const res = await api(`/api/admin/users/${uid}/password`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password })
+  });
+  if (res && res.ok) { el('um-new-pass').value = ''; showToast('تم التغيير', 'تم تحديث كلمة المرور بنجاح'); }
+}
+
+async function deleteUser(uid, uname){
+  if (!confirm(`حذف المستخدم "${uname}"؟`)) return;
+  const res = await api(`/api/admin/users/${uid}`, { method: 'DELETE' });
+  if (res && res.ok) { showToast('تم الحذف', `تم حذف ${uname}`); loadUsers(); }
 }
 
 /* ---------- Custom Wallet Names ---------- */
@@ -1187,65 +2070,80 @@ async function loadWalletsConfig(onlyCheckboxes = false){
   const res = await api('/api/admin/wallets');
   if (!res) return;
   const items = res.items || [];
-
-  const boxesEl = el('cmd-wallet-boxes');
   const allDisabled = el('cmd-all-wallets').checked;
-  boxesEl.innerHTML = items.map(w => `
+  el('cmd-wallet-boxes').innerHTML = items.map(w => `
     <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs text-slate-200">
       <input type="checkbox" class="cmd-w-chk" value="${esc(w.wallet_name)}" ${allDisabled ? 'disabled' : ''}>
       <span>${esc(w.custom_name ? `${w.custom_name} (${w.wallet_name})` : w.wallet_name)}</span>
     </label>
   `).join('');
-
   if (onlyCheckboxes) return;
-
   el('wallets-tbody').innerHTML = items.map((w, idx) => `
     <tr>
       <td class="font-bold text-slate-100">${esc(w.wallet_name)}</td>
-      <td><input id="wc-custom-${idx}" value="${esc(w.custom_name)}" placeholder="اسم اختياري مثل: جيب أو الكريمي"></td>
+      <td><input id="wc-custom-${idx}" value="${esc(w.custom_name)}" placeholder="اسم اختياري"></td>
       <td class="text-xs text-slate-400">${esc(w.app_custom_name || '—')}</td>
       <td style="width:90px"><input id="wc-color-${idx}" type="color" value="${esc(w.color || '#10b981')}"></td>
-      <td class="text-xs text-slate-300 tabular-nums">${fmt(w.count)} عملية · ${fmt(w.total)} YER</td>
-      <td>
-        <button onclick="saveWalletRow('${escAttr(w.wallet_name)}', ${idx})" class="btn-acc px-4 py-1.5 rounded-lg text-xs">حفظ</button>
-      </td>
+      <td class="text-xs text-slate-300 tabular-nums">${w.count == null ? '—' : fmt(w.count) + ' عملية'} · ${w.total == null ? '—' : fmt(w.total) + ' YER'}</td>
+      <td><button onclick="saveWalletRow('${escAttr(w.wallet_name)}', ${idx})" class="btn-acc px-4 py-1.5 rounded-lg text-xs">حفظ</button></td>
     </tr>
-  `).join('') || `<tr><td colspan="6" class="text-center py-8 text-slate-500">لا توجد محافظ مسجلة</td></tr>`;
+  `).join('') || `<tr><td colspan="6" class="text-center py-8 text-slate-500">لا توجد محافظ</td></tr>`;
 }
-
 async function saveWalletRow(walletName, idx){
-  const custom_name = el(`wc-custom-${idx}`).value;
-  const color = el(`wc-color-${idx}`).value;
-  const res = await api('/api/admin/wallets', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ wallet_name: walletName, custom_name, color })
-  });
-  if (res && res.ok) {
-    showToast('تم حفظ اسم المحفظة', `${walletName} ← ${custom_name || 'الافتراضي'}`);
-    loadWalletsConfig();
-    loadStats();
-  }
+  const res = await api('/api/admin/wallets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wallet_name: walletName, custom_name: el(`wc-custom-${idx}`).value, color: el(`wc-color-${idx}`).value }) });
+  if (res && res.ok) { showToast('تم الحفظ', walletName); loadWalletsConfig(); loadStats(); }
 }
-
 async function saveNewWalletAlias(e){
   e.preventDefault();
-  const wallet_name = el('nw-name').value.trim();
-  const custom_name = el('nw-custom').value.trim();
-  const color = el('nw-color').value;
-  if (!wallet_name) return;
-  const res = await api('/api/admin/wallets', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ wallet_name, custom_name, color })
-  });
-  if (res && res.ok) {
-    el('nw-name').value = '';
-    el('nw-custom').value = '';
-    showToast('تم الحفظ', `تم تسجيل المحفظة ${wallet_name}`);
-    loadWalletsConfig();
-    loadStats();
+  const w = el('nw-name').value.trim(); if (!w) return;
+  const res = await api('/api/admin/wallets', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ wallet_name: w, custom_name: el('nw-custom').value.trim(), color: el('nw-color').value }) });
+  if (res && res.ok) { el('nw-name').value=''; el('nw-custom').value=''; showToast('تم الحفظ', w); loadWalletsConfig(); loadStats(); }
+}
+
+/* ---------- Realtime System Logs ---------- */
+function renderLogRow(l){
+  const lvlCls = {
+    info: 'bg-cyan-500/20 text-cyan-300',
+    warning: 'bg-amber-500/20 text-amber-300',
+    error: 'bg-rose-500/20 text-rose-300'
+  }[l.level] || 'bg-slate-800 text-slate-300';
+  return `<tr>
+    <td class="text-xs text-slate-400 tabular-nums whitespace-nowrap">${esc(l.created_at || '')}</td>
+    <td><span class="badge ${lvlCls}">${esc(l.level)}</span></td>
+    <td class="text-xs text-slate-300 font-mono">${esc(l.category || '')}</td>
+    <td class="text-sm text-slate-100">${esc(l.message || '')}</td>
+    <td class="text-xs text-slate-400">${esc(l.device_id || l.actor || '—')}</td>
+  </tr>`;
+}
+
+async function loadLogs(){
+  const p = new URLSearchParams();
+  if (el('log-filter-level').value) p.set('level', el('log-filter-level').value);
+  if (el('log-filter-cat').value) p.set('category', el('log-filter-cat').value);
+  const res = await api('/api/admin/logs?' + p.toString());
+  if (!res) return;
+  el('logs-tbody').innerHTML = (res.items || []).map(renderLogRow).join('') || `<tr><td colspan="5" class="text-center py-8 text-slate-500">لا توجد سجلات</td></tr>`;
+}
+
+async function clearServerLogs(){
+  if (!confirm('مسح جميع سجلات النظام السابقة؟')) return;
+  const res = await api('/api/admin/logs', { method: 'DELETE' });
+  if (res && res.ok) loadLogs();
+}
+
+function appendRealtimeLog(l){
+  if (l.id && seenLogIds.has(l.id)) return;
+  if (l.id) seenLogIds.add(l.id);
+  const fLvl = el('log-filter-level').value;
+  const fCat = el('log-filter-cat').value;
+  if (l.level === 'error' && activeTab !== 'logs') {
+    unreadLogErrors++;
+    el('badge-logs-err').textContent = unreadLogErrors;
+    el('badge-logs-err').classList.remove('hidden');
   }
+  if ((fLvl && l.level !== fLvl) || (fCat && l.category !== fCat)) return;
+  const tb = el('logs-tbody');
+  if (tb) tb.insertAdjacentHTML('afterbegin', renderLogRow(l));
 }
 
 /* ---------- Sound & WebSocket ---------- */
@@ -1282,7 +2180,6 @@ function connect(){
   socket = ws;
 
   ws.onopen = () => { ws.send(JSON.stringify({ token: TOKEN })); };
-
   ws.onmessage = (e) => {
     let d; try { d = JSON.parse(e.data); } catch { return; }
     if (d.event === 'auth_ok') {
@@ -1295,56 +2192,66 @@ function connect(){
       const depDate = (dep.transaction_time || dep.received_at || '').slice(0, 10);
       if (depDate === TODAY || !depDate) {
         playChime();
-        showToast('إيداع جديد', `${fmt(dep.amount)} ${dep.currency || ''} · ${dep.wallet_display_name || dep.wallet_name || ''}`);
+        showToast('إيداع جديد', `${dep.amount == null ? '' : fmt(dep.amount) + ' ' + (dep.currency || '') + ' · '}${dep.wallet_display_name || dep.wallet_name || ''}`);
       }
-      if (activeTab === 'operations' && (depDate === TODAY || !depDate) && page === 1 && (!walletFilter || dep.wallet_name === walletFilter) && !el('f-search').value) {
-        loadAll();
-      } else {
-        loadStats();
-        if (activeTab === 'matrix') loadMatrix();
-        if (activeTab === 'days') loadDaysPage();
-      }
+      if (activeTab === 'operations' && (depDate === TODAY || !depDate) && page === 1 && (!walletFilter || dep.wallet_name === walletFilter) && !el('f-search').value) loadAll();
+      else { loadStats(); if (activeTab === 'matrix') loadMatrix(); if (activeTab === 'days') loadDaysPage(); }
     }
     if (d.event === 'device_access_request') {
       playChime();
       const dev = d.device || {};
-      showToast('طلب وصول جهاز جديد', `${dev.device_tag || dev.device_model || dev.device_id}`, 'amber');
+      showToast('طلب وصول جهاز جديد', `${dev.device_name || dev.device_tag || dev.device_id}`, 'amber');
       loadStats();
       if (activeTab === 'devices') loadDevices();
     }
-    if (d.event === 'device_updated' || d.event === 'device_deleted') {
-      loadStats();
-      if (activeTab === 'devices') loadDevices();
-    }
+    if (d.event === 'device_updated' || d.event === 'device_deleted') { loadStats(); if (activeTab === 'devices') loadDevices(); }
+    if (d.event === 'branches_updated') { if (activeTab === 'branches') loadBranches(); else loadBranches(true); }
     if (d.event === 'admin_command_updated') {
       const cmd = d.command || {};
       if (cmd.status === 'completed') {
         playChime();
-        showToast('اكتمل أمر الجلب', `${cmd.request_id} · جديد: ${cmd.inserted_count} · مكرر: ${cmd.duplicate_count}`);
+        showToast('اكتمل أمر الجلب', `${cmd.request_id} · جديد: ${cmd.inserted_count}`);
         renderFetchedTable(cmd, d.fetched_items || [], activeTab === 'commands');
       }
       loadStats();
-      if (activeTab === 'commands') loadCommands();
+      if (activeTab === 'commands') { loadQueues(); loadCommands(); }
     }
-    if (d.event === 'wallets_updated') {
-      refreshActiveTab();
+    if (d.event === 'fetch_queue_updated') {
+      const q = d.queue || {};
+      if (q.status === 'completed') {
+        playChime();
+        showToast('اكتمل طابور الجلب اليومي', `${q.queue_id} · ${q.total_days} أيام · جديد: ${q.inserted_total}`);
+      }
+      if (activeTab === 'commands') { loadQueues(); loadCommands(); }
     }
+    if (d.event === 'wallets_updated') refreshActiveTab();
+    if (d.event === 'system_log' && d.log) appendRealtimeLog(d.log);
   };
-
   ws.onclose = () => {
     el('conn-dot').style.background = '#ef4444';
     el('conn-txt').textContent = 'انقطع الاتصال';
     el('offline-banner').classList.remove('hidden');
     reconnectTimer = setTimeout(connect, 3000);
   };
-
   ws.onerror = () => { ws.close(); };
+
+  // Also connect dedicated /ws/logs if permitted
+  if (PERMS.can_view_logs && (!logsSocket || logsSocket.readyState === WebSocket.CLOSED)) {
+    const lws = new WebSocket(`${proto}://${location.host}/ws/logs`);
+    logsSocket = lws;
+    lws.onopen = () => { lws.send(JSON.stringify({ token: TOKEN })); };
+    lws.onmessage = (e) => {
+      let d; try { d = JSON.parse(e.data); } catch { return; }
+      if (d.event === 'system_log' && d.log) appendRealtimeLog(d.log);
+    };
+  }
 }
 
 connect();
 setInterval(() => {
   el('clock').textContent = new Date().toLocaleString('ar-EG', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }, 1000);
+applyPermissionsUI();
 switchTab(INITIAL_TAB);
 </script>
 </body>

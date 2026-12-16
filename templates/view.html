@@ -27,6 +27,16 @@
   @keyframes pulse{ 70%{ box-shadow:0 0 0 9px rgba(16,185,129,0);} 100%{ box-shadow:0 0 0 0 rgba(16,185,129,0);} }
   .matrix-table th, .matrix-table td{ border-left:1px solid #1e293b; text-align:center; vertical-align:top; }
   .matrix-table th:last-child, .matrix-table td:last-child{ border-left:none; }
+  .switch-wrap{ position:relative; display:inline-flex; align-items:center; width:44px; height:24px; cursor:pointer; vertical-align:middle; }
+  .switch-wrap input{ position:absolute; opacity:0; width:0; height:0; }
+  .switch-track{ position:absolute; inset:0; background:#1e293b; border:1px solid #334155; border-radius:999px; transition:.2s ease; }
+  .switch-thumb{ position:absolute; top:3px; left:3px; width:16px; height:16px; border-radius:50%; background:#94a3b8; transition:.2s ease; box-shadow:0 1px 3px rgba(0,0,0,.4); }
+  .switch-wrap input:checked + .switch-track{ background:linear-gradient(90deg,var(--acc),var(--acc2)); border-color:transparent; }
+  .switch-wrap input:checked + .switch-track + .switch-thumb{ transform:translateX(20px); background:#06281c; }
+  .switch-wrap input:disabled + .switch-track{ opacity:.55; cursor:wait; }
+  .claim-tag{ display:inline-flex; align-items:center; gap:.3rem; font-size:.7rem; font-weight:700; padding:.16rem .55rem; border-radius:999px; border:1px solid rgba(56,189,248,.35); background:rgba(14,165,233,.12); color:#7dd3fc; white-space:nowrap; }
+  .claim-tag.me{ border-color:rgba(16,185,129,.45); background:rgba(16,185,129,.16); color:#6ee7b7; }
+  .claim-dot{ width:6px; height:6px; border-radius:50%; background:currentColor; }
   ::-webkit-scrollbar{ width:8px; height:8px } ::-webkit-scrollbar-thumb{ background:#334155; border-radius:8px }
   @media print {
     header, .no-print { display:none !important; }
@@ -49,8 +59,15 @@
         </svg>
       </div>
       <div>
-        <h1 class="text-xl font-extrabold acc-text">الإشعارات المباشرة</h1>
-        <p class="text-xs text-slate-400">إيداعات اليوم الحالي ({{ today }}) · وضع المشاهدة</p>
+        <div class="flex items-center gap-2 flex-wrap">
+          <h1 class="text-xl font-extrabold acc-text">الإشعارات المباشرة</h1>
+          {% if branch_name %}
+          <span class="badge bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">فرع: {{ branch_name }}</span>
+          {% elif role in ['app_manager', 'admin'] %}
+          <span class="badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">مدير التطبيق · جميع الفروع</span>
+          {% endif %}
+        </div>
+        <p class="text-xs text-slate-400">إيداعات اليوم الحالي ({{ today }}) · مرتبة زمنياً حسب وقت العملية</p>
       </div>
     </div>
 
@@ -64,7 +81,7 @@
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
         <span>تحديث</span>
       </button>
-      {% if role == 'admin' %}
+      {% if role in ['app_manager', 'branch_manager', 'admin'] %}
       <a href="/dashboard" class="chip border-emerald-500/40 text-emerald-300">
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
         <span>لوحة الإدارة</span>
@@ -74,6 +91,38 @@
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
         <span>خروج</span>
       </a>
+    </div>
+  </div>
+  <!-- User & Device Identity Strip -->
+  <div class="border-t border-slate-800/80 bg-slate-950/60 no-print">
+    <div id="user-device-info" class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+      <span class="inline-flex items-center gap-1.5 text-slate-300">
+        <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span class="text-slate-400">اسم المستخدم:</span>
+        <b id="info_username" class="text-slate-100">{{ identity.username }}</b>
+        {% if identity.full_name and identity.full_name != identity.username %}<span class="text-slate-400">({{ identity.full_name }})</span>{% endif %}
+        <span class="badge bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">{{ identity.role_label }}</span>
+      </span>
+      <span class="inline-flex items-center gap-1.5 text-slate-300">
+        <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+        <span class="text-slate-400">اسم الجهاز:</span>
+        <b id="info_device_name" class="text-cyan-200">{{ identity.device_name }}</b>
+      </span>
+      <span class="inline-flex items-center gap-1.5 text-slate-300">
+        <svg class="w-3.5 h-3.5 text-purple-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+        <span class="text-slate-400">اسم التمييز:</span>
+        <b id="info_device_tag" class="text-purple-200">{{ identity.device_tag }}</b>
+      </span>
+      {% if identity.device_id %}
+      <span class="inline-flex items-center gap-1.5 text-[11px] text-slate-400 font-mono" title="معرّف الجهاز">
+        <span>ID: {{ identity.device_id }}</span>
+      </span>
+      {% endif %}
+      {% if identity.phone %}
+      <span class="inline-flex items-center gap-1 text-slate-400 tabular-nums">
+        <span>الهاتف:</span><span class="text-slate-200">{{ identity.phone }}</span>
+      </span>
+      {% endif %}
     </div>
   </div>
 </header>
@@ -94,133 +143,274 @@
 
 <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
 
-  <!-- Tabs -->
-  <div class="no-print flex items-center justify-between gap-3 flex-wrap">
-    <div class="flex items-center gap-2 flex-wrap">
-      <button onclick="switchTab('feed')" id="tab_btn_feed" class="chip on">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-        <span>سجل إيداعات اليوم</span>
-      </button>
-      <button onclick="switchTab('matrix')" id="tab_btn_matrix" class="chip">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/><line x1="15" y1="21" x2="15" y2="9"/></svg>
-        <span>جدول محافظ اليوم</span>
-      </button>
+  <div id="restricted_notice" class="hidden card p-8 text-center text-slate-400">
+    لا توجد صلاحية لعرض العمليات والإحصائيات لهذا الحساب حالياً.
+  </div>
+
+  <div id="main_content" class="space-y-6">
+    <!-- Tabs -->
+    <div class="no-print flex items-center justify-between gap-3 flex-wrap">
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="switchTab('feed')" id="tab_btn_feed" class="chip on">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          <span>الإيداعات اليومية المباشرة</span>
+        </button>
+        <button onclick="switchTab('forwarded')" id="tab_btn_forwarded" class="chip">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>المستقبلة من السيرفر</span>
+          <span id="badge_forwarded" class="hidden text-[11px] font-extrabold px-1.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 border border-cyan-500/40 tabular-nums">0</span>
+        </button>
+        <button onclick="switchTab('mine')" id="tab_btn_mine" class="chip">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>الإيداعات الخاصة بي</span>
+          <span id="badge_mine" class="hidden text-[11px] font-extrabold px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 tabular-nums">0</span>
+        </button>
+        <button onclick="switchTab('matrix')" id="tab_btn_matrix" class="chip">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/><line x1="15" y1="21" x2="15" y2="9"/></svg>
+          <span>جدول محافظ اليوم</span>
+        </button>
+      </div>
+      <span class="text-xs text-slate-400 bg-slate-900/70 border border-slate-800 px-3 py-1 rounded-full tabular-nums">تاريخ اليوم: {{ today }}</span>
     </div>
-    <span class="text-xs text-slate-400 bg-slate-900/70 border border-slate-800 px-3 py-1 rounded-full tabular-nums">تاريخ اليوم: {{ today }}</span>
-  </div>
 
-  <!-- Stats (Today only for non-admin; Today + All for admin) -->
-  <section class="grid grid-cols-2 {% if role == 'admin' %}lg:grid-cols-4{% endif %} gap-4">
-    <div class="card p-5"><p class="text-slate-400 text-sm">إيداعات اليوم</p><p id="st_tc" class="text-3xl font-extrabold acc-text mt-1 tabular-nums">—</p></div>
-    <div class="card p-5"><p class="text-slate-400 text-sm">مجموع اليوم (YER)</p><p id="st_ts" class="text-3xl font-extrabold acc-text mt-1 tabular-nums">—</p></div>
-    {% if role == 'admin' %}
-    <div class="card p-5"><p class="text-slate-400 text-sm">إجمالي كل العمليات</p><p id="st_ac" class="text-3xl font-extrabold acc-text mt-1 tabular-nums">—</p></div>
-    <div class="card p-5"><p class="text-slate-400 text-sm">المجموع الكلي (YER)</p><p id="st_as" class="text-3xl font-extrabold acc-text mt-1 tabular-nums">—</p></div>
-    {% endif %}
-  </section>
-
-  <!-- TAB 1: Live Feed -->
-  <div id="tab_feed" class="space-y-5">
-    <section class="card p-5 space-y-4">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-        <div class="{% if role == 'admin' %}md:col-span-5{% else %}md:col-span-10{% endif %} relative">
-          <svg class="w-4 h-4 text-slate-500 absolute right-3.5 top-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input id="f_search" style="padding-right:2.4rem" placeholder="بحث بالاسم، المرجع، المرسل..." oninput="debouncedLoad()">
-        </div>
-        {% if role == 'admin' %}
-        <div class="md:col-span-3"><input id="f_from" type="date" value="{{ today }}" onchange="page=1;loadAll()"></div>
-        <div class="md:col-span-3"><input id="f_to" type="date" value="{{ today }}" onchange="page=1;loadAll()"></div>
-        {% endif %}
-        <div class="{% if role == 'admin' %}md:col-span-1{% else %}md:col-span-2{% endif %}">
-          <select id="f_order" onchange="page=1;loadAll()">
-            <option value="desc">الأحدث</option>
-            <option value="asc">الأقدم</option>
-          </select>
-        </div>
-      </div>
-      <div id="wchips" class="flex flex-wrap gap-2"></div>
+    <!-- Stats KPIs (each block hidden completely if user lacks permission) -->
+    <section id="kpi_row" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div id="kpi_tc" class="card p-5"><p class="text-slate-400 text-sm">إيداعات اليوم</p><p id="st_tc" class="text-3xl font-extrabold acc-text mt-1 tabular-nums">—</p></div>
+      <div id="kpi_ts" class="card p-5"><p class="text-slate-400 text-sm">مجموع اليوم (YER)</p><p id="st_ts" class="text-3xl font-extrabold acc-text mt-1 tabular-nums">—</p></div>
     </section>
 
-    <section class="card overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full min-w-[760px]">
-          <thead><tr>
-            <th>المحفظة</th><th>المبلغ</th><th>من</th><th>المرجع</th><th>وقت العملية</th><th>وقت الاستلام</th>
-          </tr></thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-      <div class="p-4 flex items-center justify-between text-sm text-slate-400 border-t border-slate-800/80">
-        <span id="total_txt"></span>
-        <div class="flex gap-2 items-center">
-          <button class="chip" onclick="changePage(-1)">السابق</button>
-          <span id="page_txt" class="tabular-nums px-2"></span>
-          <button class="chip" onclick="changePage(1)">التالي</button>
-        </div>
-      </div>
-    </section>
-  </div>
+    <!-- TAB 1: Live Feed -->
+    <div id="tab_feed" class="space-y-5">
+      <section class="card p-5 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="{% if role in ['app_manager', 'admin'] %}md:col-span-4{% elif role == 'branch_manager' %}md:col-span-5{% else %}md:col-span-10{% endif %} relative">
+            <svg class="w-4 h-4 text-slate-500 absolute right-3.5 top-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="f_search" style="padding-right:2.4rem" placeholder="بحث بالاسم، المرجع، المرسل..." oninput="debouncedLoad()">
+          </div>
 
-  <!-- TAB 2: Wallet Matrix Report -->
-  <div id="tab_matrix" class="hidden space-y-5">
-    <section class="card p-5 no-print">
-      <div class="flex flex-wrap items-end gap-3 justify-between">
-        <div class="grid grid-cols-1 {% if role == 'admin' %}sm:grid-cols-3{% endif %} gap-3 flex-1 min-w-[240px]">
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">بحث</label>
-            <input id="m_search" placeholder="الاسم أو المرجع..." oninput="debouncedMatrix()">
+          {% if role in ['app_manager', 'admin'] %}
+          <div class="md:col-span-3">
+            <select id="f_branch" onchange="onBranchFilterChange()">
+              <option value="">كل الفروع</option>
+            </select>
           </div>
-          {% if role == 'admin' %}
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">من تاريخ</label>
-            <input id="m_from" type="date" value="{{ today }}" onchange="loadMatrix()">
+          <div class="md:col-span-3">
+            <select id="f_device" onchange="page=1;loadAll()">
+              <option value="">كل الأجهزة المرسلة</option>
+            </select>
           </div>
-          <div>
-            <label class="block text-xs text-slate-400 mb-1">إلى تاريخ</label>
-            <input id="m_to" type="date" value="{{ today }}" onchange="loadMatrix()">
-          </div>
+          {% elif role == 'branch_manager' %}
+          <div class="md:col-span-3"><input id="f_from" type="date" value="{{ today }}" onchange="page=1;loadAll()"></div>
+          <div class="md:col-span-3"><input id="f_to" type="date" value="{{ today }}" onchange="page=1;loadAll()"></div>
           {% endif %}
-        </div>
-        <div class="flex gap-2 flex-wrap">
-          <button onclick="resetMatrixFilters()" class="chip">مسح البحث</button>
-          <button onclick="exportMatrixCSV()" class="chip">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            <span>تصدير CSV</span>
-          </button>
-          <button onclick="window.print()" class="chip">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            <span>طباعة</span>
-          </button>
-        </div>
-      </div>
-    </section>
 
-    <section class="card p-5 flex flex-wrap items-center justify-between gap-4 border-emerald-500/30">
-      <div>
-        <h2 class="font-extrabold text-lg acc-text">جدول أعمدة المحافظ</h2>
-        <p class="text-xs text-slate-400 mt-0.5">عرض المبالغ تحت كل محفظة مع الإجمالي الفرعي لكل محفظة والإجمالي الكلي</p>
-      </div>
-      <div class="flex items-center gap-6 flex-wrap">
-        <div class="text-left">
-          <p class="text-xs text-slate-400">عدد العمليات</p>
-          <p id="m_grand_count" class="text-xl font-extrabold text-slate-100 tabular-nums">0</p>
+          <div class="{% if role == 'branch_manager' %}md:col-span-1{% else %}md:col-span-2{% endif %}">
+            <select id="f_order" onchange="page=1;loadAll()">
+              <option value="desc">الأحدث</option>
+              <option value="asc">الأقدم</option>
+            </select>
+          </div>
         </div>
-        <div class="text-left">
-          <p class="text-xs text-slate-400">الإجمالي الكلي لكل المحافظ</p>
-          <p id="m_grand_total" class="text-2xl font-extrabold acc-text tabular-nums">0</p>
-        </div>
-      </div>
-    </section>
 
-    <section class="card overflow-hidden">
-      <div class="overflow-x-auto">
-        <table class="w-full matrix-table" id="matrix_table">
-          <thead id="matrix_head"></thead>
-          <tbody id="matrix_body"></tbody>
-          <tfoot id="matrix_foot"></tfoot>
-        </table>
-      </div>
-    </section>
+        {% if role in ['app_manager', 'admin'] %}
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs text-slate-400">طريقة العرض:</span>
+            <button onclick="setViewMode('flat')" id="vm_flat" class="chip on text-xs">جدول موحد</button>
+            <button onclick="setViewMode('grouped')" id="vm_grouped" class="chip text-xs">مجمّع حسب الفرع والجهاز المرسل</button>
+          </div>
+          <div class="flex gap-2 items-center">
+            <input id="f_from" type="date" value="{{ today }}" class="w-auto text-xs" onchange="page=1;loadAll()">
+            <span class="text-xs text-slate-500">إلى</span>
+            <input id="f_to" type="date" value="{{ today }}" class="w-auto text-xs" onchange="page=1;loadAll()">
+          </div>
+        </div>
+        {% endif %}
+
+        <div id="wchips" class="flex flex-wrap gap-2"></div>
+      </section>
+
+      <!-- Flat Table View -->
+      <section id="flat_table_card" class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[840px]">
+            <thead><tr id="feed_thead_row">
+              <th style="width:72px">إيداعي</th>
+              <th>المحفظة</th>
+              <th id="th_amount">المبلغ</th>
+              <th>من</th>
+              <th>المرجع</th>
+              {% if role in ['app_manager', 'admin'] %}<th>الفرع / الجهاز المرسل</th>{% endif %}
+              <th>المعلمون</th>
+              <th>وقت العملية</th>
+              <th>وقت الاستلام</th>
+            </tr></thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="p-4 flex items-center justify-between text-sm text-slate-400 border-t border-slate-800/80">
+          <span id="total_txt"></span>
+          <div class="flex gap-2 items-center">
+            <button class="chip" onclick="changePage(-1)">السابق</button>
+            <span id="page_txt" class="tabular-nums px-2"></span>
+            <button class="chip" onclick="changePage(1)">التالي</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grouped by Branch & Sender Device View (for App Manager) -->
+      <section id="grouped_container" class="hidden space-y-5"></section>
+    </div>
+
+    <!-- TAB 2: Forwarded From Server -->
+    <div id="tab_forwarded" class="hidden space-y-5">
+      <section class="card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-extrabold text-cyan-300">الإيداعات المستقبلة من السيرفر</h2>
+            <p class="text-xs text-slate-400 mt-0.5">الإيداعات التي تم جلبها عبر أوامر مدير التطبيق وإرسالها إلى جهازك</p>
+          </div>
+          <span id="fw_count_lbl" class="text-xs text-slate-400 tabular-nums"></span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-9 relative">
+            <svg class="w-4 h-4 text-slate-500 absolute right-3.5 top-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="fw_search" style="padding-right:2.4rem" placeholder="بحث بالاسم، المرجع، المحفظة..." oninput="debouncedForwarded()">
+          </div>
+          <div class="md:col-span-3">
+            <select id="fw_order" onchange="loadForwarded()">
+              <option value="desc">الأحدث</option>
+              <option value="asc">الأقدم</option>
+            </select>
+          </div>
+        </div>
+      </section>
+      <section class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[840px]">
+            <thead><tr>
+              <th style="width:72px">إيداعي</th>
+              <th>المحفظة</th>
+              <th>المبلغ</th>
+              <th>من</th>
+              <th>المرجع</th>
+              <th>المرسل / رقم الطلب</th>
+              <th>المعلمون</th>
+              <th>وقت العملية</th>
+              <th>وقت الإرسال</th>
+            </tr></thead>
+            <tbody id="fw_tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 3: My Claimed Deposits -->
+    <div id="tab_mine" class="hidden space-y-5">
+      <section class="card p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-base font-extrabold acc-text">الإيداعات الخاصة بي</h2>
+            <p class="text-xs text-slate-400 mt-0.5">الإيداعات التي قمت بتعليمها وتثبيتها كإيداعات تابعة لك</p>
+          </div>
+          <div class="flex items-center gap-6 flex-wrap">
+            <div id="my_count_block" class="text-left">
+              <p class="text-xs text-slate-400">عدد إيداعاتي</p>
+              <p id="my_count_val" class="text-xl font-extrabold text-slate-100 tabular-nums">0</p>
+            </div>
+            <div id="my_total_block" class="text-left">
+              <p class="text-xs text-slate-400">إجمالي إيداعاتي (YER)</p>
+              <p id="my_total_val" class="text-2xl font-extrabold acc-text tabular-nums">0</p>
+            </div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+          <div class="md:col-span-9 relative">
+            <svg class="w-4 h-4 text-slate-500 absolute right-3.5 top-3.5 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input id="my_search" style="padding-right:2.4rem" placeholder="بحث في إيداعاتي..." oninput="debouncedMine()">
+          </div>
+          <div class="md:col-span-3">
+            <select id="my_order" onchange="loadMine()">
+              <option value="desc">الأحدث</option>
+              <option value="asc">الأقدم</option>
+            </select>
+          </div>
+        </div>
+      </section>
+      <section class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full min-w-[820px]">
+            <thead><tr>
+              <th style="width:72px">معلّم</th>
+              <th>المحفظة</th>
+              <th>المبلغ</th>
+              <th>من</th>
+              <th>المرجع</th>
+              {% if role in ['app_manager', 'admin'] %}<th>الفرع / الجهاز المرسل</th>{% endif %}
+              <th>جميع المعلمين</th>
+              <th>وقت العملية</th>
+            </tr></thead>
+            <tbody id="my_tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- TAB 4: Wallet Matrix Report -->
+    <div id="tab_matrix" class="hidden space-y-5">
+      <section class="card p-5 no-print">
+        <div class="flex flex-wrap items-end gap-3 justify-between">
+          <div class="grid grid-cols-1 {% if role in ['app_manager', 'branch_manager', 'admin'] %}sm:grid-cols-3{% endif %} gap-3 flex-1 min-w-[240px]">
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">بحث</label>
+              <input id="m_search" placeholder="الاسم أو المرجع..." oninput="debouncedMatrix()">
+            </div>
+            {% if role in ['app_manager', 'branch_manager', 'admin'] %}
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">من تاريخ</label>
+              <input id="m_from" type="date" value="{{ today }}" onchange="loadMatrix()">
+            </div>
+            <div>
+              <label class="block text-xs text-slate-400 mb-1">إلى تاريخ</label>
+              <input id="m_to" type="date" value="{{ today }}" onchange="loadMatrix()">
+            </div>
+            {% endif %}
+          </div>
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="resetMatrixFilters()" class="chip">مسح البحث</button>
+            <button onclick="exportMatrixCSV()" class="chip">تصدير CSV</button>
+            <button onclick="window.print()" class="chip">طباعة</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card p-5 flex flex-wrap items-center justify-between gap-4 border-emerald-500/30">
+        <div>
+          <h2 class="font-extrabold text-lg acc-text">جدول أعمدة المحافظ</h2>
+          <p class="text-xs text-slate-400 mt-0.5">عرض المبالغ تحت كل محفظة مع الإجمالي الفرعي والإجمالي الكلي</p>
+        </div>
+        <div class="flex items-center gap-6 flex-wrap">
+          <div id="m_count_block" class="text-left">
+            <p class="text-xs text-slate-400">عدد العمليات</p>
+            <p id="m_grand_count" class="text-xl font-extrabold text-slate-100 tabular-nums">0</p>
+          </div>
+          <div id="m_total_block" class="text-left">
+            <p class="text-xs text-slate-400">الإجمالي الكلي لكل المحافظ</p>
+            <p id="m_grand_total" class="text-2xl font-extrabold acc-text tabular-nums">0</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full matrix-table" id="matrix_table">
+            <thead id="matrix_head"></thead>
+            <tbody id="matrix_body"></tbody>
+            <tfoot id="matrix_foot"></tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
   </div>
 
 </main>
@@ -228,17 +418,30 @@
 <script>
 const TOKEN = "{{ token }}";
 const ROLE = "{{ role }}";
+const CURRENT_USER = "{{ username }}";
+const CURRENT_NAME = "{{ full_name or username }}";
 const TODAY = "{{ today }}";
-const IS_ADMIN = ROLE === 'admin';
+const PERMS = {{ permissions_json | safe }};
+const IS_APP_MGR = ROLE === 'app_manager' || ROLE === 'admin';
+const IS_ADMIN = IS_APP_MGR || ROLE === 'branch_manager';
+
+function getCookie(name){
+  const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : '';
+}
+const WEB_DID = getCookie('device_id');
 
 let activeTab = 'feed';
+let viewMode = 'flat';
 let page = 1, limit = 50, totalPages = 1, walletFilter = '';
 let muted = localStorage.getItem('muted') === '1';
 let socket = null, reconnectTimer = null;
 let lastMatrixData = null;
+let filterBranches = [], filterDevices = [];
+let unreadForwarded = 0;
 
 const el = id => document.getElementById(id);
-const st_tc = el('st_tc'), st_ts = el('st_ts'), st_ac = el('st_ac'), st_as = el('st_as');
+const st_tc = el('st_tc'), st_ts = el('st_ts');
 const f_search = el('f_search'), f_from = el('f_from'), f_to = el('f_to'), f_order = el('f_order');
 const wchips = el('wchips'), tbody = el('tbody'), total_txt = el('total_txt'), page_txt = el('page_txt');
 const conn_dot = el('conn_dot'), conn_txt = el('conn_txt'), mute_btn = el('mute_btn'), offline_banner = el('offline_banner');
@@ -249,6 +452,24 @@ const ICON_BELL_OFF = `<svg class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" f
 function fmt(n){ return (Number(n ?? 0)).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
 function esc(s){ const d = document.createElement('div'); d.textContent = s ?? ''; return d.innerHTML; }
 function escAttr(s){ return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
+
+function applyVisibility(){
+  if (!PERMS.can_view_operations) {
+    el('main_content').classList.add('hidden');
+    el('restricted_notice').classList.remove('hidden');
+    return false;
+  }
+  el('kpi_tc').classList.toggle('hidden', !PERMS.can_view_counts);
+  el('kpi_ts').classList.toggle('hidden', !PERMS.can_view_totals);
+  el('kpi_row').classList.toggle('hidden', !PERMS.can_view_counts && !PERMS.can_view_totals);
+  if (el('m_count_block')) el('m_count_block').classList.toggle('hidden', !PERMS.can_view_counts);
+  if (el('m_total_block')) el('m_total_block').classList.toggle('hidden', !PERMS.can_view_totals);
+  if (el('my_count_block')) el('my_count_block').classList.toggle('hidden', !PERMS.can_view_counts);
+  if (el('my_total_block')) el('my_total_block').classList.toggle('hidden', !PERMS.can_view_totals);
+  if (el('fw_count_lbl')) el('fw_count_lbl').classList.toggle('hidden', !PERMS.can_view_counts);
+  if (el('total_txt')) el('total_txt').classList.toggle('hidden', !PERMS.can_view_counts);
+  return true;
+}
 
 function showToast(title, msg, tone = 'emerald'){
   const box = el('toast_box');
@@ -266,38 +487,137 @@ async function jget(url){
   return r.json();
 }
 
-function switchTab(tab){
-  activeTab = tab;
-  el('tab_feed').classList.toggle('hidden', tab !== 'feed');
-  el('tab_matrix').classList.toggle('hidden', tab !== 'matrix');
-  el('tab_btn_feed').classList.toggle('on', tab === 'feed');
-  el('tab_btn_matrix').classList.toggle('on', tab === 'matrix');
-  if (tab === 'matrix') loadMatrix();
+async function loadAppMgrFilters(){
+  if (!IS_APP_MGR) return;
+  const res = await jget('/api/viewer/filters');
+  if (!res) return;
+  filterBranches = res.branches || [];
+  filterDevices = res.devices || [];
+  if (el('f_branch')) {
+    el('f_branch').innerHTML = `<option value="">كل الفروع</option>` +
+      filterBranches.map(b => `<option value="${b.id}">${esc(b.name)}</option>`).join('');
+  }
+  populateDeviceSelect();
 }
 
-function refreshCurrent(){
-  if (activeTab === 'matrix') loadMatrix();
-  else loadAll();
+function populateDeviceSelect(){
+  if (!el('f_device')) return;
+  const bid = el('f_branch') ? el('f_branch').value : '';
+  const list = filterDevices.filter(d => !bid || String(d.branch_id || '') === bid);
+  el('f_device').innerHTML = `<option value="">كل الأجهزة المرسلة</option>` +
+    list.map(d => `<option value="${esc(d.device_id)}">${esc(d.device_name || d.device_tag || d.device_id)}</option>`).join('');
 }
 
-function selectWallet(name){
-  walletFilter = name;
+function onBranchFilterChange(){
+  populateDeviceSelect();
   page = 1;
   loadAll();
 }
 
-function changePage(delta){
-  const next = page + delta;
-  if (next >= 1 && next <= totalPages) { page = next; loadAll(); }
+function setViewMode(mode){
+  viewMode = mode;
+  if (el('vm_flat')) el('vm_flat').classList.toggle('on', mode === 'flat');
+  if (el('vm_grouped')) el('vm_grouped').classList.toggle('on', mode === 'grouped');
+  el('flat_table_card').classList.toggle('hidden', mode !== 'flat');
+  el('grouped_container').classList.toggle('hidden', mode !== 'grouped');
+  loadAll();
 }
 
+function switchTab(tab){
+  activeTab = tab;
+  ['feed', 'forwarded', 'mine', 'matrix'].forEach(t => {
+    if (el('tab_' + t)) el('tab_' + t).classList.toggle('hidden', tab !== t);
+    if (el('tab_btn_' + t)) el('tab_btn_' + t).classList.toggle('on', tab === t);
+  });
+  if (tab === 'forwarded') {
+    unreadForwarded = 0;
+    loadForwarded();
+  } else if (tab === 'mine') {
+    loadMine();
+  } else if (tab === 'matrix') {
+    loadMatrix();
+  }
+}
+
+function refreshCurrent(){
+  if (activeTab === 'matrix') loadMatrix();
+  else if (activeTab === 'forwarded') loadForwarded();
+  else if (activeTab === 'mine') loadMine();
+  else loadAll();
+}
+
+function isClaimedByMe(claims){
+  return (claims || []).some(c =>
+    c.username === CURRENT_USER ||
+    (CURRENT_USER === 'viewer' && WEB_DID && c.device_id === WEB_DID)
+  );
+}
+
+function renderSwitchHTML(dep){
+  const checked = dep.claimed_by_me != null ? !!dep.claimed_by_me : isClaimedByMe(dep.claims);
+  return `<label class="switch-wrap" title="تعليم الإيداع كإيداع خاص بي">
+    <input type="checkbox" data-switch-id="${dep.id}" ${checked ? 'checked' : ''} onchange="toggleClaim(${dep.id}, this.checked, this)">
+    <span class="switch-track"></span>
+    <span class="switch-thumb"></span>
+  </label>`;
+}
+
+function renderClaimsHTML(claims){
+  const list = claims || [];
+  if (!list.length) return `<span class="text-xs text-slate-600">—</span>`;
+  return `<div class="flex flex-wrap gap-1.5">${list.map(c => {
+    const mine = (c.username === CURRENT_USER) || (CURRENT_USER === 'viewer' && WEB_DID && c.device_id === WEB_DID);
+    const label = c.display_name || c.username || 'مستخدم';
+    return `<span class="claim-tag ${mine ? 'me' : ''}" title="${esc(c.username || '')}"><span class="claim-dot"></span><span>${esc(label)}</span></span>`;
+  }).join('')}</div>`;
+}
+
+function applyClaimsUpdate(depId, claims){
+  const mine = isClaimedByMe(claims);
+  document.querySelectorAll(`input[data-switch-id="${depId}"]`).forEach(cb => {
+    cb.checked = mine;
+  });
+  const tagsHtml = renderClaimsHTML(claims);
+  document.querySelectorAll(`[data-claims-id="${depId}"]`).forEach(box => {
+    box.innerHTML = tagsHtml;
+  });
+}
+
+async function toggleClaim(depId, checked, checkboxEl){
+  if (checkboxEl) checkboxEl.disabled = true;
+  try {
+    const r = await fetch(`/api/deposits/${depId}/claim`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ claimed: checked })
+    });
+    if (r.status === 401) { location.href = '/login'; return; }
+    if (!r.ok) {
+      if (checkboxEl) checkboxEl.checked = !checked;
+      showToast('تعذر الحفظ', 'حدث خطأ أثناء تحديث حالة الإيداع', 'rose');
+      return;
+    }
+    const data = await r.json();
+    applyClaimsUpdate(depId, data.claims || []);
+    await loadMine();
+  } catch (e) {
+    if (checkboxEl) checkboxEl.checked = !checked;
+    showToast('تعذر الاتصال', 'تحقق من اتصال الشبكة ثم أعد المحاولة', 'rose');
+  } finally {
+    if (checkboxEl) checkboxEl.disabled = false;
+  }
+}
+
+function selectWallet(name){ walletFilter = name; page = 1; loadAll(); }
+function changePage(delta){ const next = page + delta; if (next >= 1 && next <= totalPages) { page = next; loadAll(); } }
+
 async function loadStats(){
-  const s = await jget('/api/stats?date=' + encodeURIComponent(TODAY));
+  if (!PERMS.can_view_operations) return;
+  const branchParam = IS_APP_MGR && el('f_branch') && el('f_branch').value ? '&branch_id=' + encodeURIComponent(el('f_branch').value) : '';
+  const s = await jget('/api/stats?date=' + encodeURIComponent(TODAY) + branchParam);
   if (!s) return;
-  st_tc.textContent = fmt(s.today_count);
-  st_ts.textContent = fmt(s.today_sum);
-  if (st_ac) st_ac.textContent = fmt(s.all_count);
-  if (st_as) st_as.textContent = fmt(s.all_sum);
+  if (PERMS.can_view_counts && st_tc) st_tc.textContent = fmt(s.today_count);
+  if (PERMS.can_view_totals && st_ts) st_ts.textContent = fmt(s.today_sum);
   const allChip = `<span class="chip ${walletFilter === '' ? 'on' : ''}" onclick="selectWallet('')">الكل</span>`;
   const walletChips = (s.by_wallet || []).map(w => {
     const wName = w.wallet_name || '';
@@ -311,49 +631,137 @@ async function loadStats(){
 }
 
 async function loadAll(){
+  if (!applyVisibility()) return;
   const paramsObj = {
-    page, limit,
+    page: viewMode === 'grouped' ? 1 : page,
+    limit: viewMode === 'grouped' ? 500 : limit,
     search: f_search.value,
     date_from: IS_ADMIN && f_from ? f_from.value : TODAY,
     date_to: IS_ADMIN && f_to ? f_to.value : TODAY,
     wallet: walletFilter,
+    sort: 'timestamp',
     order: f_order.value
   };
-  const p = new URLSearchParams(paramsObj);
-  const d = await jget('/api/deposits?' + p.toString());
+  if (IS_APP_MGR && el('f_branch') && el('f_branch').value) paramsObj.branch_id = el('f_branch').value;
+  if (IS_APP_MGR && el('f_device') && el('f_device').value) paramsObj.device_id = el('f_device').value;
+
+  const d = await jget('/api/deposits?' + new URLSearchParams(paramsObj).toString());
   if (!d) return;
-  totalPages = Math.max(1, Math.ceil((d.total || 0) / limit));
-  if (page > totalPages) page = totalPages;
-  tbody.innerHTML = (d.items || []).map(r => {
-    const color = r.wallet_color || '#94a3b8';
-    const bg = color + '22';
-    return `
-      <tr>
-        <td><span class="badge" style="background:${bg};color:${color}">${esc(r.wallet_display_name || r.wallet_name || '—')}</span></td>
-        <td class="font-bold text-emerald-300 tabular-nums">${fmt(r.amount)} <span class="text-xs text-slate-500">${esc(r.currency || '')}</span></td>
-        <td>${esc(r.payer_name || '—')}</td>
-        <td class="tabular-nums text-slate-300">${esc(r.reference_number || '—')}</td>
-        <td class="text-slate-400 text-xs tabular-nums">${esc(r.transaction_time || '—')}</td>
-        <td class="text-slate-400 text-xs tabular-nums">${esc(r.received_at || '')}</td>
-      </tr>`;
-  }).join('') || `<tr><td colspan="6" class="text-center py-10 text-slate-500">لا توجد إيداعات لليوم حتى الآن</td></tr>`;
-  total_txt.textContent = `الإجمالي: ${fmt(d.total)} عملية`;
-  page_txt.textContent = `${page} / ${totalPages}`;
+  const items = d.items || [];
+
+  if (viewMode === 'grouped' && IS_APP_MGR) {
+    renderGroupedView(items);
+  } else {
+    const totalCount = d.total ?? items.length;
+    totalPages = Math.max(1, Math.ceil(totalCount / limit));
+    if (page > totalPages) page = totalPages;
+    const colSpan = IS_APP_MGR ? 9 : 8;
+    tbody.innerHTML = items.map(r => {
+      const color = r.wallet_color || '#94a3b8';
+      const bg = color + '22';
+      return `
+        <tr>
+          <td>${renderSwitchHTML(r)}</td>
+          <td><span class="badge" style="background:${bg};color:${color}">${esc(r.wallet_display_name || r.wallet_name || '—')}</span></td>
+          <td class="font-bold text-emerald-300 tabular-nums">${fmt(r.amount)} <span class="text-xs text-slate-500">${esc(r.currency || '')}</span></td>
+          <td>${esc(r.payer_name || '—')}</td>
+          <td class="tabular-nums text-slate-300">${esc(r.reference_number || '—')}</td>
+          ${IS_APP_MGR ? `<td class="text-xs"><div class="text-slate-200 font-medium">${esc(r.branch_name || '—')}</div><div class="text-slate-400">${esc(r.sender_device_name || '—')}</div></td>` : ''}
+          <td data-claims-id="${r.id}">${renderClaimsHTML(r.claims)}</td>
+          <td class="text-slate-400 text-xs tabular-nums">${esc(r.transaction_time || '—')}</td>
+          <td class="text-slate-400 text-xs tabular-nums">${esc(r.received_at || '')}</td>
+        </tr>`;
+    }).join('') || `<tr><td colspan="${colSpan}" class="text-center py-10 text-slate-500">لا توجد إيداعات لليوم حتى الآن</td></tr>`;
+    if (PERMS.can_view_counts && d.total != null) total_txt.textContent = `الإجمالي: ${fmt(d.total)} عملية`;
+    page_txt.textContent = `${page} / ${totalPages}`;
+  }
   await loadStats();
 }
 
+function renderGroupedView(items){
+  const box = el('grouped_container');
+  if (!items.length) {
+    box.innerHTML = `<div class="card p-10 text-center text-slate-500">لا توجد إيداعات مطابقة</div>`;
+    return;
+  }
+  const branchesMap = new Map();
+  for (const r of items) {
+    const bKey = r.branch_name || 'غير معيّن';
+    if (!branchesMap.has(bKey)) branchesMap.set(bKey, { name: bKey, total: 0, count: 0, devices: new Map() });
+    const bGrp = branchesMap.get(bKey);
+    bGrp.count++;
+    bGrp.total += Number(r.amount || 0);
+
+    const dKey = r.sender_device_name || r.device_id || 'غير محدد';
+    if (!bGrp.devices.has(dKey)) bGrp.devices.set(dKey, { name: dKey, total: 0, count: 0, items: [] });
+    const dGrp = bGrp.devices.get(dKey);
+    dGrp.count++;
+    dGrp.total += Number(r.amount || 0);
+    dGrp.items.push(r);
+  }
+
+  box.innerHTML = Array.from(branchesMap.values()).map(b => `
+    <div class="card p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div class="text-base font-extrabold acc-text">${esc(b.name)}</div>
+        <div class="flex items-center gap-4 text-xs">
+          ${PERMS.can_view_counts ? `<span class="text-slate-300">${fmt(b.count)} عملية</span>` : ''}
+          ${PERMS.can_view_totals ? `<span class="font-extrabold text-emerald-300 text-sm tabular-nums">${fmt(b.total)} YER</span>` : ''}
+        </div>
+      </div>
+      <div class="space-y-4">
+        ${Array.from(b.devices.values()).map(dv => `
+          <div class="bg-slate-900/60 border border-slate-800 rounded-xl overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-900 flex items-center justify-between text-xs border-b border-slate-800">
+              <span class="font-bold text-cyan-300">${esc(dv.name)}</span>
+              <div class="flex gap-3">
+                ${PERMS.can_view_counts ? `<span class="text-slate-400">${fmt(dv.count)} عملية</span>` : ''}
+                ${PERMS.can_view_totals ? `<span class="font-bold text-emerald-300 tabular-nums">${fmt(dv.total)} YER</span>` : ''}
+              </div>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full">
+                <thead><tr>
+                  <th style="width:72px">إيداعي</th>
+                  <th>المحفظة</th>
+                  <th>المبلغ</th>
+                  <th>من</th><th>المرجع</th><th>المعلمون</th><th>وقت العملية</th>
+                </tr></thead>
+                <tbody>
+                  ${dv.items.map(r => `
+                    <tr>
+                      <td>${renderSwitchHTML(r)}</td>
+                      <td><span class="badge" style="background:${(r.wallet_color||'#64748b')}22;color:${r.wallet_color||'#94a3b8'}">${esc(r.wallet_display_name||r.wallet_name||'—')}</span></td>
+                      <td class="font-bold text-emerald-300 tabular-nums">${fmt(r.amount)} ${esc(r.currency||'')}</td>
+                      <td>${esc(r.payer_name||'—')}</td>
+                      <td class="tabular-nums text-slate-300">${esc(r.reference_number||'—')}</td>
+                      <td data-claims-id="${r.id}">${renderClaimsHTML(r.claims)}</td>
+                      <td class="text-xs text-slate-400 tabular-nums">${esc(r.transaction_time||r.received_at||'—')}</td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
 async function loadMatrix(){
+  if (!PERMS.can_view_operations) return;
   const mFrom = el('m_from'), mTo = el('m_to');
-  const p = new URLSearchParams({
+  const pObj = {
     search: el('m_search').value,
     date_from: IS_ADMIN && mFrom ? mFrom.value : TODAY,
     date_to: IS_ADMIN && mTo ? mTo.value : TODAY
-  });
-  const data = await jget('/api/reports/wallets?' + p.toString());
+  };
+  if (IS_APP_MGR && el('f_branch') && el('f_branch').value) pObj.branch_id = el('f_branch').value;
+  const data = await jget('/api/reports/wallets?' + new URLSearchParams(pObj).toString());
   if (!data) return;
   lastMatrixData = data;
-  el('m_grand_count').textContent = fmt(data.grand_count);
-  el('m_grand_total').textContent = fmt(data.grand_total) + ' YER';
+  if (PERMS.can_view_counts && el('m_grand_count')) el('m_grand_count').textContent = fmt(data.grand_count);
+  if (PERMS.can_view_totals && el('m_grand_total')) el('m_grand_total').textContent = fmt(data.grand_total) + ' YER';
 
   const cols = data.wallets || [];
   if (!cols.length) {
@@ -372,7 +780,7 @@ async function loadMatrix(){
             <span class="w-2.5 h-2.5 rounded-full" style="background:${esc(c.color)}"></span>
             <span class="text-slate-100 font-bold text-sm">${esc(c.display_name)}</span>
           </div>
-          <span class="text-[11px] text-slate-400 font-normal">${fmt(c.count)} عملية</span>
+          ${PERMS.can_view_counts && c.count != null ? `<span class="text-[11px] text-slate-400 font-normal">${fmt(c.count)} عملية</span>` : ''}
         </div>
       </th>
     `).join('')}
@@ -394,53 +802,129 @@ async function loadMatrix(){
   }
   el('matrix_body').innerHTML = bodyHtml;
 
-  el('matrix_foot').innerHTML = `
-    <tr class="bg-slate-900/80 font-bold">
-      <td class="text-xs text-slate-400">العدد</td>
-      ${cols.map(c => `<td class="text-slate-300 tabular-nums text-xs">${fmt(c.count)} عملية</td>`).join('')}
-    </tr>
-    <tr class="bg-emerald-950/30 font-extrabold">
-      <td class="text-xs text-emerald-300">الإجمالي</td>
-      ${cols.map(c => `<td class="text-emerald-300 tabular-nums text-base">${fmt(c.total)}</td>`).join('')}
-    </tr>
-    <tr class="bg-slate-900 font-extrabold">
-      <td colspan="${cols.length + 1}" class="py-3 text-center">
-        <span class="text-slate-300 text-sm ml-3">الإجمالي الكلي لجميع المحافظ (${fmt(data.grand_count)} عملية):</span>
-        <span class="acc-text text-xl tabular-nums">${fmt(data.grand_total)} YER</span>
-      </td>
-    </tr>`;
+  let footHtml = '';
+  if (PERMS.can_view_counts) {
+    footHtml += `<tr class="bg-slate-900/80 font-bold"><td class="text-xs text-slate-400">العدد</td>${cols.map(c => `<td class="text-slate-300 tabular-nums text-xs">${fmt(c.count)} عملية</td>`).join('')}</tr>`;
+  }
+  if (PERMS.can_view_totals) {
+    footHtml += `<tr class="bg-emerald-950/30 font-extrabold"><td class="text-xs text-emerald-300">الإجمالي</td>${cols.map(c => `<td class="text-emerald-300 tabular-nums text-base">${fmt(c.total)}</td>`).join('')}</tr>`;
+    footHtml += `<tr class="bg-slate-900 font-extrabold"><td colspan="${cols.length + 1}" class="py-3 text-center"><span class="text-slate-300 text-sm ml-3">الإجمالي الكلي لجميع المحافظ:</span><span class="acc-text text-xl tabular-nums">${fmt(data.grand_total)} YER</span></td></tr>`;
+  }
+  el('matrix_foot').innerHTML = footHtml;
 }
 
 function resetMatrixFilters(){
   el('m_search').value = '';
-  if (IS_ADMIN && el('m_from') && el('m_to')) {
-    el('m_from').value = TODAY;
-    el('m_to').value = TODAY;
-  }
+  if (IS_ADMIN && el('m_from') && el('m_to')) { el('m_from').value = TODAY; el('m_to').value = TODAY; }
   loadMatrix();
 }
 
 function exportMatrixCSV(){
   if (!lastMatrixData || !(lastMatrixData.wallets || []).length) return;
   const cols = lastMatrixData.wallets;
-  const lines = [];
-  lines.push(['#', ...cols.map(c => `"${(c.display_name || '').replace(/"/g, '""')}"`)].join(','));
-  for (let i = 0; i < lastMatrixData.max_rows; i++) {
-    const row = [i + 1, ...cols.map(c => c.entries[i] ? c.entries[i].amount : '')];
-    lines.push(row.join(','));
+  const lines = [['#', ...cols.map(c => `"${(c.display_name || '').replace(/"/g, '""')}"`)].join(',')];
+  for (let i = 0; i < lastMatrixData.max_rows; i++) lines.push([i + 1, ...cols.map(c => c.entries[i] ? (c.entries[i].amount ?? '') : '')].join(','));
+  if (PERMS.can_view_totals) {
+    lines.push(['"إجمالي المحفظة"', ...cols.map(c => c.total ?? '')].join(','));
+    lines.push(['"الإجمالي الكلي"', lastMatrixData.grand_total ?? ''].join(','));
   }
-  lines.push(['"إجمالي المحفظة"', ...cols.map(c => c.total)].join(','));
-  lines.push(['"الإجمالي الكلي"', lastMatrixData.grand_total].join(','));
   const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `wallet_report_${TODAY}.csv`;
-  a.click();
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `wallet_report_${TODAY}.csv`; a.click();
 }
 
-let deb, debM;
+async function loadForwarded(){
+  if (!PERMS.can_view_operations) return;
+  const p = {
+    search: el('fw_search') ? el('fw_search').value : '',
+    order: el('fw_order') ? el('fw_order').value : 'desc'
+  };
+  const d = await jget('/api/viewer/forwarded?' + new URLSearchParams(p).toString());
+  if (!d) return;
+  const items = d.items || [];
+  const badge = el('badge_forwarded');
+  if (badge) {
+    const showVal = unreadForwarded > 0 ? unreadForwarded : (items.length || 0);
+    if (showVal > 0 && PERMS.can_view_counts) {
+      badge.textContent = fmt(showVal);
+      badge.classList.remove('hidden');
+    } else if (unreadForwarded > 0) {
+      badge.textContent = fmt(unreadForwarded);
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+  if (el('fw_count_lbl') && PERMS.can_view_counts) {
+    el('fw_count_lbl').textContent = `الإجمالي: ${fmt(d.count ?? items.length)} عملية`;
+  }
+  const fwBody = el('fw_tbody');
+  if (!fwBody) return;
+  fwBody.innerHTML = items.map(r => {
+    const color = r.wallet_color || '#94a3b8';
+    return `
+      <tr>
+        <td>${renderSwitchHTML(r)}</td>
+        <td><span class="badge" style="background:${color}22;color:${color}">${esc(r.wallet_display_name || r.wallet_name || '—')}</span></td>
+        <td class="font-bold text-emerald-300 tabular-nums">${fmt(r.amount)} <span class="text-xs text-slate-500">${esc(r.currency || '')}</span></td>
+        <td>${esc(r.payer_name || '—')}</td>
+        <td class="tabular-nums text-slate-300">${esc(r.reference_number || '—')}</td>
+        <td class="text-xs">
+          <div class="text-slate-200">${esc(r.sender_device_name || r.branch_name || '—')}</div>
+          ${r.command_request_id ? `<div class="text-cyan-400/80 tabular-nums">${esc(r.command_request_id)}</div>` : ''}
+        </td>
+        <td data-claims-id="${r.id}">${renderClaimsHTML(r.claims)}</td>
+        <td class="text-slate-400 text-xs tabular-nums">${esc(r.transaction_time || '—')}</td>
+        <td class="text-slate-400 text-xs tabular-nums">${esc(r.forwarded_at || r.received_at || '—')}</td>
+      </tr>`;
+  }).join('') || `<tr><td colspan="9" class="text-center py-10 text-slate-500">لا توجد إيداعات مستقبلة من السيرفر حالياً</td></tr>`;
+}
+
+async function loadMine(){
+  if (!PERMS.can_view_operations) return;
+  const p = {
+    search: el('my_search') ? el('my_search').value : '',
+    order: el('my_order') ? el('my_order').value : 'desc'
+  };
+  const d = await jget('/api/viewer/my-deposits?' + new URLSearchParams(p).toString());
+  if (!d) return;
+  const items = d.items || [];
+  if (PERMS.can_view_counts && el('my_count_val')) el('my_count_val').textContent = fmt(d.count ?? items.length);
+  if (PERMS.can_view_totals && el('my_total_val')) el('my_total_val').textContent = fmt(d.total_sum ?? 0) + ' YER';
+  const badge = el('badge_mine');
+  if (badge) {
+    if (PERMS.can_view_counts && (d.count ?? items.length) > 0) {
+      badge.textContent = fmt(d.count ?? items.length);
+      badge.classList.remove('hidden');
+    } else if (items.length > 0 && !PERMS.can_view_counts) {
+      badge.classList.add('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+  }
+  const myBody = el('my_tbody');
+  if (!myBody) return;
+  const colSpan = IS_APP_MGR ? 8 : 7;
+  myBody.innerHTML = items.map(r => {
+    const color = r.wallet_color || '#94a3b8';
+    return `
+      <tr>
+        <td>${renderSwitchHTML(r)}</td>
+        <td><span class="badge" style="background:${color}22;color:${color}">${esc(r.wallet_display_name || r.wallet_name || '—')}</span></td>
+        <td class="font-bold text-emerald-300 tabular-nums">${fmt(r.amount)} <span class="text-xs text-slate-500">${esc(r.currency || '')}</span></td>
+        <td>${esc(r.payer_name || '—')}</td>
+        <td class="tabular-nums text-slate-300">${esc(r.reference_number || '—')}</td>
+        ${IS_APP_MGR ? `<td class="text-xs"><div class="text-slate-200 font-medium">${esc(r.branch_name || '—')}</div><div class="text-slate-400">${esc(r.sender_device_name || '—')}</div></td>` : ''}
+        <td data-claims-id="${r.id}">${renderClaimsHTML(r.claims)}</td>
+        <td class="text-slate-400 text-xs tabular-nums">${esc(r.transaction_time || r.received_at || '—')}</td>
+      </tr>`;
+  }).join('') || `<tr><td colspan="${colSpan}" class="text-center py-10 text-slate-500">لم تقم بتعليم أي إيداع بعد — فعّل زر التبديل بجانب أي إيداع لإضافته هنا</td></tr>`;
+}
+
+let deb, debM, debFw, debMy;
 function debouncedLoad(){ clearTimeout(deb); deb = setTimeout(() => { page = 1; loadAll(); }, 350); }
 function debouncedMatrix(){ clearTimeout(debM); debM = setTimeout(loadMatrix, 350); }
+function debouncedForwarded(){ clearTimeout(debFw); debFw = setTimeout(loadForwarded, 350); }
+function debouncedMine(){ clearTimeout(debMy); debMy = setTimeout(loadMine, 350); }
 
 let actx;
 function playChime(){
@@ -452,21 +936,15 @@ function playChime(){
     [[880, 0], [1174.66, .15], [1567.98, .3]].forEach(([f, d]) => {
       const o = actx.createOscillator(), g = actx.createGain();
       o.type = 'sine'; o.frequency.value = f;
-      g.gain.setValueAtTime(0, t + d);
-      g.gain.linearRampToValueAtTime(.22, t + d + .02);
+      g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(.22, t + d + .02);
       g.gain.exponentialRampToValueAtTime(.001, t + d + .9);
-      o.connect(g).connect(actx.destination);
-      o.start(t + d); o.stop(t + d + 1);
+      o.connect(g).connect(actx.destination); o.start(t + d); o.stop(t + d + 1);
     });
   } catch (e) {}
 }
 
 function updateMuteBtn(){ mute_btn.innerHTML = muted ? ICON_BELL_OFF : ICON_BELL; }
-function toggleMute(){
-  muted = !muted;
-  localStorage.setItem('muted', muted ? '1' : '0');
-  updateMuteBtn();
-}
+function toggleMute(){ muted = !muted; localStorage.setItem('muted', muted ? '1' : '0'); updateMuteBtn(); }
 updateMuteBtn();
 
 function connect(){
@@ -478,7 +956,6 @@ function connect(){
   socket = ws;
 
   ws.onopen = () => { ws.send(JSON.stringify({ token: TOKEN })); };
-
   ws.onmessage = (e) => {
     let d; try { d = JSON.parse(e.data); } catch { return; }
     if (d.event === 'auth_ok') {
@@ -495,28 +972,39 @@ function connect(){
       const depDate = (dep.transaction_time || dep.received_at || '').slice(0, 10);
       if (!IS_ADMIN && depDate && depDate !== TODAY) return;
       playChime();
-      showToast('إيداع جديد', `${fmt(dep.amount)} ${dep.currency || ''} · ${dep.wallet_display_name || dep.wallet_name || ''}`);
-      if (page === 1 && (!walletFilter || dep.wallet_name === walletFilter) && !f_search.value) {
-        loadAll();
-      } else {
-        loadStats();
-      }
+      const amtTxt = PERMS.can_view_totals && dep.amount != null ? `${fmt(dep.amount)} ${dep.currency || ''} · ` : '';
+      showToast('إيداع جديد', `${amtTxt}${dep.wallet_display_name || dep.wallet_name || ''}`);
+      // Always re-fetch sorted by timestamp so out-of-order re-synced deposits land in exact chronological order
+      loadAll();
       if (activeTab === 'matrix') loadMatrix();
     }
+    if (d.event === 'claims_updated') {
+      applyClaimsUpdate(d.deposit_id, d.claims || []);
+      loadMine();
+    }
+    if (d.event === 'forwarded_deposit') {
+      const dep = d.deposit || {};
+      playChime();
+      showToast('إيداع مستلم من السيرفر', `${dep.wallet_display_name || dep.wallet_name || ''} · ${dep.payer_name || dep.reference_number || ''}`);
+      if (activeTab !== 'forwarded') unreadForwarded++;
+      loadForwarded();
+    }
   };
-
   ws.onclose = () => {
     conn_dot.style.background = '#ef4444';
     conn_txt.textContent = 'انقطع الاتصال';
     offline_banner.classList.remove('hidden');
     reconnectTimer = setTimeout(connect, 3000);
   };
-
   ws.onerror = () => { ws.close(); };
 }
 
 connect();
-loadAll();
+loadAppMgrFilters().then(() => {
+  loadAll();
+  loadForwarded();
+  loadMine();
+});
 </script>
 </body>
 </html>

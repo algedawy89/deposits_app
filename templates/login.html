@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تسجيل الدخول — إستخراج الايداعات</title>
+<title>تسجيل الدخول والتسجيل — إستخراج الايداعات</title>
 <script src="/static/js/tailwind.min.js"></script>
 <link rel="stylesheet" href="/static/css/local-fonts.css">
 <style>
@@ -18,18 +18,11 @@
   .acc-text{ background:linear-gradient(90deg,#10b981,#06b6d4); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .btn-acc{ background:linear-gradient(90deg,#10b981,#06b6d4); transition:.2s; }
   .btn-acc:hover{ filter:brightness(1.1); transform:translateY(-1px); }
-  .role-btn{
-    background:#0f172a;
-    border:1px solid #293548;
-    border-radius:1.1rem;
-    padding:1.25rem;
-    transition:.2s;
-    text-align:right;
-    cursor:pointer;
-  }
-  .role-btn:hover{ border-color:#10b981; background:#121e33; transform:translateY(-2px); }
-  input{ background:#0f172a; border:1px solid #334155; border-radius:.75rem; padding:.75rem 1rem; color:#e5e7eb; outline:none; width:100%; transition:.2s; }
-  input:focus{ border-color:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,.15); }
+  .btn-acc:disabled{ opacity:.55; cursor:not-allowed; transform:none; }
+  input,select{ background:#0f172a; border:1px solid #334155; border-radius:.75rem; padding:.72rem 1rem; color:#e5e7eb; outline:none; width:100%; transition:.2s; }
+  input:focus,select:focus{ border-color:#10b981; box-shadow:0 0 0 3px rgba(16,185,129,.15); }
+  .tab-pill{ flex:1; text-align:center; padding:.6rem .9rem; border-radius:.85rem; font-size:.875rem; font-weight:700; cursor:pointer; transition:.2s; color:#94a3b8; }
+  .tab-pill.on{ background:linear-gradient(90deg,#10b981,#06b6d4); color:#06281c; }
   .glow{ box-shadow:0 20px 60px rgba(0,0,0,.45), 0 0 60px rgba(16,185,129,.10); }
 </style>
 </head>
@@ -49,116 +42,221 @@
     </div>
   </div>
 
+  <!-- Switch between Login & Register -->
+  <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-1.5 flex gap-1.5">
+    <button type="button" id="tab-login" onclick="switchAuthTab('login')" class="tab-pill on">تسجيل الدخول</button>
+    <button type="button" id="tab-register" onclick="switchAuthTab('register')" class="tab-pill">تسجيل حساب جديد</button>
+  </div>
+
   {% if bad %}
   <div class="flex items-center gap-2 text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2.5">
     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-    <span>بيانات الدخول غير صحيحة</span>
+    <span>اسم المستخدم أو كلمة المرور غير صحيحة</span>
   </div>
   {% endif %}
 
   {% if denied %}
   <div class="flex items-center gap-2 text-sm text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-2.5">
     <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-    <span>لوحة الإدارة تتطلب تسجيل الدخول كأدمن</span>
+    <span>هذه الصفحة تتطلب صلاحية الإدارة أو مسؤول الفرع</span>
   </div>
   {% endif %}
 
-  <!-- Step 1: Role Chooser (2 options) -->
-  <div id="role-chooser" class="space-y-3">
-    <p class="text-center text-sm text-slate-300 font-medium">اختر نوع الدخول للمتابعة</p>
-    <div class="grid grid-cols-1 gap-3">
-      <button type="button" onclick="selectMode('admin')" class="role-btn flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-          </div>
-          <div>
-            <div class="font-extrabold text-slate-100 text-base">الدخول كأدمن</div>
-            <div class="text-xs text-slate-400 mt-0.5">لوحة الإدارة الكاملة · اسم مستخدم وكلمة مرور</div>
-          </div>
-        </div>
-        <svg class="w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
-
-      <button type="button" onclick="selectMode('viewer')" class="role-btn flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5">
-          <div class="w-11 h-11 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-          </div>
-          <div>
-            <div class="font-extrabold text-slate-100 text-base">الدخول كمستخدم عادي</div>
-            <div class="text-xs text-slate-400 mt-0.5">متابعة إيداعات اليوم الحالي · كلمة مرور فقط</div>
-          </div>
-        </div>
-        <svg class="w-4 h-4 text-slate-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
-      </button>
-    </div>
+  {% if disabled %}
+  <div class="flex items-center gap-2 text-sm text-rose-300 bg-rose-500/10 border border-rose-500/30 rounded-xl px-4 py-2.5">
+    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+    <span>هذا الحساب أو الجهاز أو الفرع موقوف حالياً من الإدارة</span>
   </div>
+  {% endif %}
 
-  <!-- Step 2A: Admin Login Form (username + password) -->
-  <form id="form-admin" method="post" action="/login" class="space-y-4 hidden">
-    <input type="hidden" name="mode" value="admin">
-    <input type="hidden" name="next" value="{{ next or '/dashboard' }}">
-    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-      <span class="text-sm font-bold text-emerald-300">تسجيل دخول الأدمن</span>
-      <button type="button" onclick="showChooser()" class="text-xs text-slate-400 hover:text-slate-200">تغيير الخيار</button>
+  {% if pending %}
+  <div class="flex items-center gap-2 text-sm text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-xl px-4 py-2.5">
+    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span>تم استلام تسجيلك وهو بانتظار موافقة وتخويل الإدارة أو مسؤول الفرع</span>
+  </div>
+  {% endif %}
+
+  <div id="reg-alert" class="hidden rounded-xl px-4 py-3 text-sm"></div>
+
+  <!-- Unified Login Form (Role resolved automatically from username + password) -->
+  <form id="form-login" method="post" action="/login" class="space-y-4">
+    <input type="hidden" name="next" value="{{ next or '' }}">
+    <input type="hidden" id="login-device-id" name="device_id" value="">
+    <div>
+      <label class="block text-sm text-slate-300 mb-1.5 font-medium">اسم المستخدم</label>
+      <input name="username" placeholder="أدخل اسم المستخدم" required autocomplete="username">
+    </div>
+    <div>
+      <label class="block text-sm text-slate-300 mb-1.5 font-medium">كلمة المرور</label>
+      <input name="password" type="password" placeholder="أدخل كلمة المرور (أو رقم الهاتف)" required autocomplete="current-password">
+    </div>
+    <button type="submit" class="btn-acc w-full py-3 rounded-xl font-extrabold text-emerald-950 shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
+      <span>دخول</span>
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    </button>
+    <p class="text-center text-xs text-slate-500 pt-1">يتم توجيهك تلقائياً حسب صلاحية حسابك (مدير تطبيق، مسؤول فرع، أو مستخدم فرع)</p>
+  </form>
+
+  <!-- Self Registration Form -->
+  <form id="form-register" onsubmit="submitRegistration(event)" class="space-y-4 hidden">
+    <div>
+      <label class="block text-sm text-slate-300 mb-1.5 font-medium">اختر الفرع</label>
+      <select id="reg-branch" required>
+        <option value="">جاري تحميل الفروع...</option>
+      </select>
     </div>
     <div>
       <label class="block text-sm text-slate-300 mb-1.5 font-medium">اسم المستخدم</label>
-      <input id="admin-user-input" name="username" placeholder="أدخل اسم المستخدم" required autocomplete="username">
+      <input id="reg-username" placeholder="مثال: ahmed_cashier" required oninput="checkUsernameDebounced()">
+      <p id="reg-user-status" class="text-xs mt-1.5 hidden"></p>
     </div>
     <div>
-      <label class="block text-sm text-slate-300 mb-1.5 font-medium">كلمة المرور</label>
-      <input name="password" type="password" placeholder="أدخل كلمة المرور" required autocomplete="current-password">
-    </div>
-    <button type="submit" class="btn-acc w-full py-3 rounded-xl font-extrabold text-emerald-950 shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
-      <span>دخول إلى لوحة الإدارة</span>
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-    </button>
-  </form>
-
-  <!-- Step 2B: Viewer Login Form (password only) -->
-  <form id="form-viewer" method="post" action="/login" class="space-y-4 hidden">
-    <input type="hidden" name="mode" value="viewer">
-    <input type="hidden" name="next" value="/">
-    <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-      <span class="text-sm font-bold text-cyan-300">دخول المستخدم العادي</span>
-      <button type="button" onclick="showChooser()" class="text-xs text-slate-400 hover:text-slate-200">تغيير الخيار</button>
+      <label class="block text-sm text-slate-300 mb-1.5 font-medium">تسمية الجهاز / الاسم (اختياري)</label>
+      <input id="reg-devname" placeholder="مثال: شاشة الصالة أو جوال الاستقبال">
     </div>
     <div>
-      <label class="block text-sm text-slate-300 mb-1.5 font-medium">كلمة المرور</label>
-      <input id="viewer-pass-input" name="password" type="password" placeholder="أدخل كلمة مرور المشاهدة" required autocomplete="current-password">
+      <label class="block text-sm text-slate-300 mb-1.5 font-medium">رقم الهاتف</label>
+      <input id="reg-phone" placeholder="77XXXXXXX" required>
     </div>
-    <button type="submit" class="btn-acc w-full py-3 rounded-xl font-extrabold text-emerald-950 shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2">
-      <span>دخول لصفحة المشاهدة</span>
-      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+    <div>
+      <label class="block text-sm text-slate-300 mb-1.5 font-medium">كلمة المرور <span class="text-xs text-slate-400">(اختياري — يُعتمد رقم الهاتف إذا تُركت فارغة)</span></label>
+      <input id="reg-password" type="password" placeholder="اختياري">
+    </div>
+    <button type="submit" id="reg-submit-btn" class="btn-acc w-full py-3 rounded-xl font-extrabold text-emerald-950 shadow-lg shadow-emerald-500/20">
+      إرسال طلب التسجيل
     </button>
+    <p class="text-[11px] text-slate-500 text-center">معرّف المتصفح الفريد: <span id="browser-did-preview" class="font-mono text-slate-400"></span></p>
   </form>
 </div>
 
 <script>
-const INITIAL_MODE = "{{ mode or ('admin' if (denied or (next and next.startswith('/dashboard'))) else '') }}";
+function getCookie(name){
+  const m = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+  return m ? decodeURIComponent(m[1]) : '';
+}
 
-function selectMode(mode){
-  document.getElementById('role-chooser').classList.add('hidden');
-  document.getElementById('form-admin').classList.toggle('hidden', mode !== 'admin');
-  document.getElementById('form-viewer').classList.toggle('hidden', mode !== 'viewer');
-  if (mode === 'admin') {
-    setTimeout(() => document.getElementById('admin-user-input').focus(), 50);
-  } else if (mode === 'viewer') {
-    setTimeout(() => document.getElementById('viewer-pass-input').focus(), 50);
+function getOrCreateBrowserDeviceId(){
+  let did = getCookie('device_id') || localStorage.getItem('web_device_id') || '';
+  if (!did) {
+    const arr = new Uint8Array(6);
+    crypto.getRandomValues(arr);
+    did = 'WEB-' + Array.from(arr, b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+  }
+  localStorage.setItem('web_device_id', did);
+  document.cookie = `device_id=${encodeURIComponent(did)}; path=/; max-age=${365*86400}; SameSite=Lax`;
+  return did;
+}
+
+const BROWSER_DID = getOrCreateBrowserDeviceId();
+document.getElementById('login-device-id').value = BROWSER_DID;
+document.getElementById('browser-did-preview').textContent = BROWSER_DID;
+
+let usernameAvailable = false;
+let checkTimer = null;
+
+function switchAuthTab(tab){
+  const isLogin = tab === 'login';
+  document.getElementById('form-login').classList.toggle('hidden', !isLogin);
+  document.getElementById('form-register').classList.toggle('hidden', isLogin);
+  document.getElementById('tab-login').classList.toggle('on', isLogin);
+  document.getElementById('tab-register').classList.toggle('on', !isLogin);
+  document.getElementById('reg-alert').classList.add('hidden');
+  if (!isLogin) loadBranchesForRegister();
+}
+
+async function loadBranchesForRegister(){
+  const sel = document.getElementById('reg-branch');
+  try {
+    const r = await fetch('/api/branches/public');
+    const data = await r.json();
+    const list = data.branches || [];
+    sel.innerHTML = list.length
+      ? list.map(b => `<option value="${b.id}">${b.name}</option>`).join('')
+      : '<option value="">لا توجد فروع نشطة حالياً</option>';
+  } catch {
+    sel.innerHTML = '<option value="">تعذر تحميل الفروع</option>';
   }
 }
 
-function showChooser(){
-  document.getElementById('form-admin').classList.add('hidden');
-  document.getElementById('form-viewer').classList.add('hidden');
-  document.getElementById('role-chooser').classList.remove('hidden');
+function checkUsernameDebounced(){
+  clearTimeout(checkTimer);
+  const val = document.getElementById('reg-username').value.trim();
+  const statusEl = document.getElementById('reg-user-status');
+  const btn = document.getElementById('reg-submit-btn');
+  usernameAvailable = false;
+
+  if (val.length < 2) {
+    statusEl.className = 'text-xs mt-1.5 text-slate-400';
+    statusEl.textContent = 'أدخل حرفين على الأقل للتحقق';
+    statusEl.classList.remove('hidden');
+    btn.disabled = true;
+    return;
+  }
+
+  checkTimer = setTimeout(async () => {
+    try {
+      const r = await fetch('/api/auth/check-username?username=' + encodeURIComponent(val));
+      const res = await r.json();
+      usernameAvailable = !!res.available;
+      statusEl.textContent = res.reason || '';
+      statusEl.className = 'text-xs mt-1.5 ' + (usernameAvailable ? 'text-emerald-400' : 'text-rose-400');
+      statusEl.classList.remove('hidden');
+      btn.disabled = !usernameAvailable;
+    } catch {
+      btn.disabled = false;
+    }
+  }, 250);
 }
 
-if (INITIAL_MODE === 'admin' || INITIAL_MODE === 'viewer') {
-  selectMode(INITIAL_MODE);
+async function submitRegistration(e){
+  e.preventDefault();
+  const alertEl = document.getElementById('reg-alert');
+  const branch_id = Number(document.getElementById('reg-branch').value);
+  const username = document.getElementById('reg-username').value.trim();
+  const device_name = document.getElementById('reg-devname').value.trim();
+  const phone = document.getElementById('reg-phone').value.trim();
+  const password = document.getElementById('reg-password').value;
+
+  if (!branch_id) {
+    alertEl.className = 'rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/30 text-rose-300';
+    alertEl.textContent = 'يرجى اختيار الفرع';
+    alertEl.classList.remove('hidden');
+    return;
+  }
+
+  try {
+    const r = await fetch('/api/auth/register', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        branch_id,
+        username,
+        phone,
+        password,
+        device_name,
+        device_id: BROWSER_DID
+      })
+    });
+    const res = await r.json();
+    if (!r.ok) {
+      alertEl.className = 'rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/30 text-rose-300';
+      alertEl.textContent = res.detail || 'تعذر إتمام التسجيل';
+      alertEl.classList.remove('hidden');
+      return;
+    }
+    alertEl.className = 'rounded-xl px-4 py-3 text-sm bg-emerald-500/10 border border-emerald-500/30 text-emerald-300';
+    alertEl.textContent = `${res.message} (معرّف الجهاز: ${res.device_id})`;
+    alertEl.classList.remove('hidden');
+    document.getElementById('form-register').reset();
+    document.getElementById('reg-user-status').classList.add('hidden');
+  } catch {
+    alertEl.className = 'rounded-xl px-4 py-3 text-sm bg-rose-500/10 border border-rose-500/30 text-rose-300';
+    alertEl.textContent = 'خطأ في الاتصال بالسيرفر';
+    alertEl.classList.remove('hidden');
+  }
 }
+
+if ("{{ mode }}" === "register") switchAuthTab('register');
 </script>
 </body>
 </html>
